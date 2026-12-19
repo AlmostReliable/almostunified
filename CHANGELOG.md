@@ -3,6 +3,9 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
+- /
+
+## [1.5.0] - 2026-12-19
 
 - added support for Environmental Tech void miner drops
 
@@ -94,6 +97,7 @@ All notable changes to this project will be documented in this file.
 Initial 1.21.1 port.
 
 <!-- Versions -->
+[1.5.0]: https://github.com/AlmostReliable/almostunified/releases/tag/v1.21.1-1.5.0
 [1.4.2]: https://github.com/AlmostReliable/almostunified/releases/tag/v1.21.1-1.4.2
 [1.4.1]: https://github.com/AlmostReliable/almostunified/releases/tag/v1.21.1-1.4.1
 [1.4.0]: https://github.com/AlmostReliable/almostunified/releases/tag/v1.21.1-1.4.0
