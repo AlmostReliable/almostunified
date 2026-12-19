@@ -12,6 +12,7 @@ import com.almostreliable.unified.compat.unification.ArsNouveauRecipeUnifier;
 import com.almostreliable.unified.compat.unification.CompoundIngredientUnifier;
 import com.almostreliable.unified.compat.unification.CyclicRecipeUnifier;
 import com.almostreliable.unified.compat.unification.EnderIORecipeUnifier;
+import com.almostreliable.unified.compat.unification.EnvironmentalTechRecipeUnifier;
 import com.almostreliable.unified.compat.unification.IntegratedDynamicsRecipeUnifier;
 import com.almostreliable.unified.compat.unification.MekanismRecipeUnifier;
 import com.almostreliable.unified.compat.unification.OccultismRecipeUnifier;
@@ -41,6 +42,10 @@ public class NeoForgePlugin implements AlmostUnifiedPlugin {
         registry.registerForRecipeType(
             ResourceLocation.fromNamespaceAndPath(ModConstants.ENDER_IO, "sag_milling"),
             new EnderIORecipeUnifier()
+        );
+        registry.registerForRecipeType(
+            ResourceLocation.fromNamespaceAndPath(ModConstants.ENVIRONMENTAL_TECH, "void_miner_drops"),
+            new EnvironmentalTechRecipeUnifier()
         );
         registry.registerForModId(ModConstants.INTEGRATED_DYNAMICS, new IntegratedDynamicsRecipeUnifier());
         registry.registerForModId(ModConstants.MEKANISM, new MekanismRecipeUnifier());

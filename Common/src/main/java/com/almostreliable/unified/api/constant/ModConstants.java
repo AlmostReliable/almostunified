@@ -21,6 +21,7 @@ public interface ModConstants {
     String CREATE = "create";
     String CYCLIC = "cyclic";
     String ENDER_IO = "enderio";
+    String ENVIRONMENTAL_TECH = "envirotech";
     String GREGTECH_MODERN = "gtceu";
     String INTEGRATED_DYNAMICS = "integrateddynamics";
     String MEKANISM = "mekanism";

@@ -3,7 +3,8 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
-- /
+
+- added support for Environmental Tech void miner drops
 
 ## [1.4.2] - 2026-05-22
 
