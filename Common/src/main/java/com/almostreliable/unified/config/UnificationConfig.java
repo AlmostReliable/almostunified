@@ -1,7 +1,7 @@
 package com.almostreliable.unified.config;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -48,10 +48,10 @@ public final class UnificationConfig extends Config {
     private final boolean lootUnification;
     private final Set<Pattern> ignoredLootTables;
 
-    private final Map<ResourceLocation, Boolean> ignoredItemsCache = new HashMap<>();
-    private final Map<ResourceLocation, Boolean> ignoredRecipeTypesCache = new HashMap<>();
-    private final Map<ResourceLocation, Boolean> ignoredRecipeIdsCache = new HashMap<>();
-    private final Map<ResourceLocation, Boolean> ignoredLootTablesCache = new HashMap<>();
+    private final Map<Identifier, Boolean> ignoredItemsCache = new HashMap<>();
+    private final Map<Identifier, Boolean> ignoredRecipeTypesCache = new HashMap<>();
+    private final Map<Identifier, Boolean> ignoredRecipeIdsCache = new HashMap<>();
+    private final Map<Identifier, Boolean> ignoredLootTablesCache = new HashMap<>();
     @Nullable
     private Set<TagKey<Item>> bakedTags;
 
@@ -178,7 +178,7 @@ public final class UnificationConfig extends Config {
         for (var tag : tags) {
             var replacedTags = placeholders.apply(tag);
             for (var replacedTag : replacedTags) {
-                ResourceLocation parsedTag = ResourceLocation.tryParse(replacedTag);
+                Identifier parsedTag = Identifier.tryParse(replacedTag);
                 if (parsedTag == null) continue;
 
                 var tagKey = TagKey.create(Registries.ITEM, parsedTag);
@@ -192,7 +192,7 @@ public final class UnificationConfig extends Config {
         return bakedTags;
     }
 
-    public boolean shouldIgnoreItem(ResourceLocation item) {
+    public boolean shouldIgnoreItem(Identifier item) {
         if (ignoredItems.isEmpty()) return false;
 
         Boolean ignored = ignoredItemsCache.get(item);
@@ -205,7 +205,7 @@ public final class UnificationConfig extends Config {
         return ignored;
     }
 
-    public boolean shouldIncludeRecipeType(ResourceLocation type) {
+    public boolean shouldIncludeRecipeType(Identifier type) {
         if (ignoredRecipeTypes.isEmpty()) return true;
 
         Boolean ignored = ignoredRecipeTypesCache.get(type);
@@ -218,7 +218,7 @@ public final class UnificationConfig extends Config {
         return !ignored;
     }
 
-    public boolean shouldIncludeRecipeId(ResourceLocation id) {
+    public boolean shouldIncludeRecipeId(Identifier id) {
         if (ignoredRecipeIds.isEmpty()) return true;
 
         Boolean ignored = ignoredRecipeIdsCache.get(id);
@@ -239,7 +239,7 @@ public final class UnificationConfig extends Config {
         return lootUnification;
     }
 
-    public boolean shouldIncludeLootTable(ResourceLocation table) {
+    public boolean shouldIncludeLootTable(Identifier table) {
         return ignoredLootTablesCache.computeIfAbsent(
             table, t -> {
                 String tableString = t.toString();
@@ -291,7 +291,7 @@ public final class UnificationConfig extends Config {
                 () -> JsonUtils.deserializeMap(
                     json,
                     PRIORITY_OVERRIDES,
-                    e -> TagKey.create(Registries.ITEM, ResourceLocation.parse(e.getKey())),
+                    e -> TagKey.create(Registries.ITEM, Identifier.parse(e.getKey())),
                     e -> e.getValue().getAsString()
                 ),
                 new HashMap<>()
@@ -307,7 +307,7 @@ public final class UnificationConfig extends Config {
                 () -> JsonUtils
                     .toList(json.getAsJsonArray(IGNORED_TAGS))
                     .stream()
-                    .map(s -> TagKey.create(Registries.ITEM, ResourceLocation.parse(s)))
+                    .map(s -> TagKey.create(Registries.ITEM, Identifier.parse(s)))
                     .collect(Collectors.toSet()),
                 new HashSet<>()
             );
@@ -365,7 +365,7 @@ public final class UnificationConfig extends Config {
                 JsonUtils.toArray(config.ignoredTags
                     .stream()
                     .map(TagKey::location)
-                    .map(ResourceLocation::toString)
+                    .map(Identifier::toString)
                     .toList())
             );
             serializePatterns(json, IGNORED_ITEMS, config.ignoredItems);

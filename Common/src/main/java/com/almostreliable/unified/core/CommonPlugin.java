@@ -8,14 +8,14 @@ import com.almostreliable.unified.compat.unification.CreateRecipeUnifier;
 import com.almostreliable.unified.compat.unification.GregTechModernRecipeUnifier;
 import com.almostreliable.unified.utils.Utils;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @AlmostUnifiedNeoPlugin
 public class CommonPlugin implements AlmostUnifiedPlugin {
 
     @Override
-    public ResourceLocation getPluginId() {
-        return Utils.getRL("common");
+    public Identifier getPluginId() {
+        return Utils.getIdentifier("common");
     }
 
     @Override

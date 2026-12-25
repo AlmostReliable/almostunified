@@ -3,7 +3,7 @@ package com.almostreliable.unified.config;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -27,8 +27,8 @@ public final class TagConfig extends Config {
     public static final String NAME = "tags";
     public static final TagSerializer SERIALIZER = new TagSerializer();
 
-    private final Map<ResourceLocation, Set<ResourceLocation>> customTags;
-    private final Map<ResourceLocation, Set<ResourceLocation>> tagSubstitutions;
+    private final Map<Identifier, Set<Identifier>> customTags;
+    private final Map<Identifier, Set<Identifier>> tagSubstitutions;
     private final TagInheritance.Mode itemTagInheritanceMode;
     private final Map<TagKey<Item>, Set<Pattern>> itemTagInheritance;
     private final TagInheritance.Mode blockTagInheritanceMode;
@@ -36,8 +36,8 @@ public final class TagConfig extends Config {
     private final boolean emiStrictHiding;
 
     private TagConfig(
-        Map<ResourceLocation, Set<ResourceLocation>> customTags,
-        Map<ResourceLocation, Set<ResourceLocation>> tagSubstitutions,
+        Map<Identifier, Set<Identifier>> customTags,
+        Map<Identifier, Set<Identifier>> tagSubstitutions,
         TagInheritance.Mode itemTagInheritanceMode,
         Map<TagKey<Item>, Set<Pattern>> itemTagInheritance,
         TagInheritance.Mode blockTagInheritanceMode,
@@ -63,11 +63,11 @@ public final class TagConfig extends Config {
         );
     }
 
-    public Map<ResourceLocation, Set<ResourceLocation>> getCustomTags() {
+    public Map<Identifier, Set<Identifier>> getCustomTags() {
         return Collections.unmodifiableMap(customTags);
     }
 
-    public Map<ResourceLocation, Set<ResourceLocation>> getTagSubstitutions() {
+    public Map<Identifier, Set<Identifier>> getTagSubstitutions() {
         return Collections.unmodifiableMap(tagSubstitutions);
     }
 
@@ -89,21 +89,21 @@ public final class TagConfig extends Config {
 
         @Override
         public TagConfig handleDeserialization(JsonObject json) {
-            Map<ResourceLocation, Set<ResourceLocation>> customTags = safeGet(
+            Map<Identifier, Set<Identifier>> customTags = safeGet(
                 () -> JsonUtils.deserializeMapSet(
                     json,
                     CUSTOM_TAGS,
-                    e -> ResourceLocation.parse(e.getKey()),
-                    ResourceLocation::parse
+                    e -> Identifier.parse(e.getKey()),
+                    Identifier::parse
                 ), new HashMap<>()
             );
 
-            Map<ResourceLocation, Set<ResourceLocation>> tagSubstitutions = safeGet(
+            Map<Identifier, Set<Identifier>> tagSubstitutions = safeGet(
                 () -> JsonUtils.deserializeMapSet(
                     json,
                     TAG_SUBSTITUTIONS,
-                    e -> ResourceLocation.parse(e.getKey()),
-                    ResourceLocation::parse
+                    e -> Identifier.parse(e.getKey()),
+                    Identifier::parse
                 ), new HashMap<>()
             );
 
@@ -126,9 +126,8 @@ public final class TagConfig extends Config {
                 BLOCK_TAG_INHERITANCE
             );
 
-            boolean emiStrictHiding = AlmostUnifiedPlatform.INSTANCE.isModLoaded(ModConstants.EMI) ?
-                safeGet(() -> json.get(EMI_STRICT_HIDING).getAsBoolean(), true) :
-                false;
+            boolean emiStrictHiding = AlmostUnifiedPlatform.INSTANCE.isModLoaded(ModConstants.EMI) && safeGet(
+                () -> json.get(EMI_STRICT_HIDING).getAsBoolean(), true);
 
             return new TagConfig(
                 customTags,
@@ -149,7 +148,7 @@ public final class TagConfig extends Config {
             config.customTags.forEach((parent, child) -> {
                 customTags.add(
                     parent.toString(),
-                    JsonUtils.toArray(child.stream().map(ResourceLocation::toString).toList())
+                    JsonUtils.toArray(child.stream().map(Identifier::toString).toList())
                 );
             });
             json.add(CUSTOM_TAGS, customTags);
@@ -158,7 +157,7 @@ public final class TagConfig extends Config {
             config.tagSubstitutions.forEach((parent, child) -> {
                 tagSubstitutions.add(
                     parent.toString(),
-                    JsonUtils.toArray(child.stream().map(ResourceLocation::toString).toList())
+                    JsonUtils.toArray(child.stream().map(Identifier::toString).toList())
                 );
             });
             json.add(TAG_SUBSTITUTIONS, tagSubstitutions);
@@ -213,7 +212,7 @@ public final class TagConfig extends Config {
             return JsonUtils.deserializeMapSet(
                 rawConfigJson,
                 baseKey,
-                e -> TagKey.create(registry, ResourceLocation.parse(e.getKey())),
+                e -> TagKey.create(registry, Identifier.parse(e.getKey())),
                 Pattern::compile
             );
         }

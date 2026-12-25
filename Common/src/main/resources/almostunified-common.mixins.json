@@ -10,8 +10,7 @@
     "loot.LootTableMixin",
     "runtime.RecipeManagerMixin",
     "runtime.TagLoaderMixin",
-    "unification.ArmorItemMixin",
-    "unification.TieredItemMixin"
+    "unification.ItemStackMixin"
   ],
   "client": [
     "runtime.ClientPacketListenerMixin"

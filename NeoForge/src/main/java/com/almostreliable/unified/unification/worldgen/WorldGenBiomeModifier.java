@@ -2,8 +2,8 @@ package com.almostreliable.unified.unification.worldgen;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 public class WorldGenBiomeModifier implements BiomeModifier {
 
     public static final MapCodec<BiomeModifier> CODEC = MapCodec.unit(WorldGenBiomeModifier::new);
-    public static final ResourceLocation UNKNOWN_BIOME_ID = Utils.getRL("unknown_biome_id");
+    public static final Identifier UNKNOWN_BIOME_ID = Utils.getIdentifier("unknown_biome_id");
 
     public static void bindUnifier(WorldGenBiomeModifier modifier, RegistryAccess registryAccess) {
         if (AlmostUnifiedCommon.STARTUP_CONFIG.allowWorldGenUnification()) {
@@ -67,13 +67,13 @@ public class WorldGenBiomeModifier implements BiomeModifier {
         if (!removedFeatures.isEmpty()) {
             AlmostUnifiedCommon.LOGGER.info(
                 "[WorldGen] Removed features from Biome {}:",
-                biome.unwrapKey().map(ResourceKey::location).orElse(UNKNOWN_BIOME_ID)
+                biome.unwrapKey().map(ResourceKey::identifier).orElse(UNKNOWN_BIOME_ID)
             );
             removedFeatures.forEach((decoration, features) -> {
                 String ids = features
                     .stream()
-                    .flatMap(f -> f.unwrapKey().map(ResourceKey::location).stream())
-                    .map(ResourceLocation::toString)
+                    .flatMap(f -> f.unwrapKey().map(ResourceKey::identifier).stream())
+                    .map(Identifier::toString)
                     .collect(Collectors.joining(", "));
 
                 AlmostUnifiedCommon.LOGGER.info("[WorldGen]\t{}: {}", decoration.getName(), ids);

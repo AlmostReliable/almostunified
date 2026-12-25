@@ -1,6 +1,6 @@
 package com.almostreliable.unified.api.unification;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.api.unification.recipe.RecipeData;
 
@@ -57,7 +57,7 @@ public interface UnificationSettings extends UnificationLookup {
      * @param type the recipe type to check
      * @return true if the recipe type should be included, false otherwise
      */
-    boolean shouldIncludeRecipeType(ResourceLocation type);
+    boolean shouldIncludeRecipeType(Identifier type);
 
     /**
      * Returns whether the recipe type of the given {@link RecipeData} should be included in the unification process.
@@ -75,7 +75,7 @@ public interface UnificationSettings extends UnificationLookup {
      * @param id the recipe id to check
      * @return true if the recipe id should be included, false otherwise
      */
-    boolean shouldIncludeRecipeId(ResourceLocation id);
+    boolean shouldIncludeRecipeId(Identifier id);
 
     /**
      * Returns whether the recipe id of the given {@link RecipeData} should be included in the unification process.
@@ -107,5 +107,5 @@ public interface UnificationSettings extends UnificationLookup {
      * @param table the loot table to check
      * @return true if the loot table should be included, false otherwise
      */
-    boolean shouldIncludeLootTable(ResourceLocation table);
+    boolean shouldIncludeLootTable(Identifier table);
 }

@@ -1,7 +1,7 @@
 package com.almostreliable.unified.core;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -72,7 +72,7 @@ public class AlmostUnifiedImpl implements AlmostUnified {
     public Item getVariantItemTarget(ItemLike itemLike) {
         if (!isRuntimeLoaded()) return null;
 
-        ResourceLocation id = BuiltInRegistries.ITEM.getKey(itemLike.asItem());
+        Identifier id = BuiltInRegistries.ITEM.getKey(itemLike.asItem());
         var replacement = getRuntimeOrThrow().getUnificationLookup().getVariantItemTarget(id);
         return replacement == null ? null : replacement.value();
     }

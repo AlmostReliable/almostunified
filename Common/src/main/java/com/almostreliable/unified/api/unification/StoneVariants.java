@@ -1,6 +1,6 @@
 package com.almostreliable.unified.api.unification;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -28,7 +28,7 @@ public interface StoneVariants {
      * @param item the item to get the stone variant from
      * @return the stone variant of the item
      */
-    String getStoneVariant(ResourceLocation item);
+    String getStoneVariant(Identifier item);
 
     /**
      * Checks if the given tag is an ore tag.

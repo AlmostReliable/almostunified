@@ -4,7 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.compat.viewer.ClientRecipeTracker.ClientRecipeLink;
 import com.almostreliable.unified.utils.Utils;
@@ -15,20 +15,20 @@ final class RecipeIndicator {
 
     static final int RENDER_SIZE = 10;
     private static final int TEXTURE_SIZE = 16;
-    private static final ResourceLocation TEXTURE = Utils.getRL("textures/ingot.png");
+    private static final Identifier TEXTURE = Utils.getIdentifier("textures/ingot.png");
 
     private RecipeIndicator() {}
 
     static void renderIndicator(GuiGraphics guiGraphics, int pX, int pY, int size) {
         var poseStack = guiGraphics.pose();
-        poseStack.pushPose();
+        poseStack.pushMatrix();
 
-        poseStack.translate(pX, pY, 0);
+        poseStack.translate(pX, pY);
         var scale = size / (float) TEXTURE_SIZE;
-        poseStack.scale(scale, scale, scale);
+        poseStack.scale(scale, scale);
         guiGraphics.blit(TEXTURE, 0, 0, 0, 0, TEXTURE_SIZE, TEXTURE_SIZE, TEXTURE_SIZE, TEXTURE_SIZE);
 
-        poseStack.popPose();
+        poseStack.popMatrix();
     }
 
     static List<Component> constructTooltip(ClientRecipeLink link) {
@@ -63,7 +63,7 @@ final class RecipeIndicator {
             .flatMap(List::stream)
             .toList();
 
-        guiGraphics.renderTooltip(
+        guiGraphics.setTooltipForNextFrame(
             font,
             tooltip,
             (int) mouseX,

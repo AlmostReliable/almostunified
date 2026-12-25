@@ -1,6 +1,6 @@
 package com.almostreliable.unified.unification.recipe;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.api.unification.recipe.RecipeJson;
 
@@ -10,23 +10,23 @@ import com.google.gson.JsonObject;
 
 public class RecipeJsonImpl implements RecipeJson {
 
-    private final ResourceLocation id;
+    private final Identifier id;
     private final JsonObject json;
 
-    public RecipeJsonImpl(ResourceLocation id, JsonObject json) {
+    public RecipeJsonImpl(Identifier id, JsonObject json) {
         this.id = id;
         this.json = json;
     }
 
     @Override
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return id;
     }
 
     @Override
-    public ResourceLocation getType() {
+    public Identifier getType() {
         try {
-            return ResourceLocation.parse(json.get("type").getAsString());
+            return Identifier.parse(json.get("type").getAsString());
         } catch (Exception e) {
             throw new IllegalArgumentException("could not detect recipe type for recipe " + id);
         }

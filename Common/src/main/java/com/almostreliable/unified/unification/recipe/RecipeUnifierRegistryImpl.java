@@ -1,6 +1,6 @@
 package com.almostreliable.unified.unification.recipe;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.api.unification.bundled.GenericRecipeUnifier;
 import com.almostreliable.unified.api.unification.bundled.ShapedRecipeUnifier;
@@ -14,11 +14,11 @@ import java.util.Map;
 
 public class RecipeUnifierRegistryImpl implements RecipeUnifierRegistry {
 
-    private final Map<ResourceLocation, RecipeUnifier> recipeUnifiersByRecipeType = new HashMap<>();
+    private final Map<Identifier, RecipeUnifier> recipeUnifiersByRecipeType = new HashMap<>();
     private final Map<String, RecipeUnifier> recipeUnifiersByModId = new HashMap<>();
 
     @Override
-    public void registerForRecipeType(ResourceLocation recipeType, RecipeUnifier recipeUnifier) {
+    public void registerForRecipeType(Identifier recipeType, RecipeUnifier recipeUnifier) {
         recipeUnifiersByRecipeType.put(recipeType, recipeUnifier);
     }
 

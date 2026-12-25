@@ -1,6 +1,6 @@
 package com.almostreliable.unified.unification;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,11 +28,11 @@ public final class UnificationSettingsImpl implements UnificationSettings {
     private final String name;
     private final ModPriorities modPriorities;
     private final StoneVariants stoneVariants;
-    private final Function<ResourceLocation, Boolean> recipeTypeCheck;
-    private final Function<ResourceLocation, Boolean> recipeIdCheck;
+    private final Function<Identifier, Boolean> recipeTypeCheck;
+    private final Function<Identifier, Boolean> recipeIdCheck;
     private final boolean recipeViewerHiding;
     private final boolean lootUnification;
-    private final Function<ResourceLocation, Boolean> lootTableCheck;
+    private final Function<Identifier, Boolean> lootTableCheck;
     private final UnificationLookup unificationLookup;
     private final Runnable clearCaches;
 
@@ -40,11 +40,11 @@ public final class UnificationSettingsImpl implements UnificationSettings {
         String name,
         ModPriorities modPriorities,
         StoneVariants stoneVariants,
-        Function<ResourceLocation, Boolean> recipeTypeCheck,
-        Function<ResourceLocation, Boolean> recipeIdCheck,
+        Function<Identifier, Boolean> recipeTypeCheck,
+        Function<Identifier, Boolean> recipeIdCheck,
         boolean recipeViewerHiding,
         boolean lootUnification,
-        Function<ResourceLocation, Boolean> lootTableCheck,
+        Function<Identifier, Boolean> lootTableCheck,
         UnificationLookup unificationLookup,
         Runnable clearCaches
     ) {
@@ -83,7 +83,7 @@ public final class UnificationSettingsImpl implements UnificationSettings {
             var itemHolders = itemTags.get(tag);
             for (var itemHolder : itemHolders) {
                 itemHolder.unwrapKey().ifPresent(itemKey -> {
-                    var itemId = itemKey.location();
+                    var itemId = itemKey.identifier();
                     if (config.shouldIgnoreItem(itemId)) return;
                     lookupBuilder.put(tag, itemId);
                 });
@@ -127,12 +127,12 @@ public final class UnificationSettingsImpl implements UnificationSettings {
     }
 
     @Override
-    public boolean shouldIncludeRecipeType(ResourceLocation type) {
+    public boolean shouldIncludeRecipeType(Identifier type) {
         return recipeTypeCheck.apply(type);
     }
 
     @Override
-    public boolean shouldIncludeRecipeId(ResourceLocation id) {
+    public boolean shouldIncludeRecipeId(Identifier id) {
         return recipeIdCheck.apply(id);
     }
 
@@ -147,7 +147,7 @@ public final class UnificationSettingsImpl implements UnificationSettings {
     }
 
     @Override
-    public boolean shouldIncludeLootTable(ResourceLocation table) {
+    public boolean shouldIncludeLootTable(Identifier table) {
         return lootTableCheck.apply(table);
     }
 
@@ -163,25 +163,25 @@ public final class UnificationSettingsImpl implements UnificationSettings {
 
     @Nullable
     @Override
-    public UnificationEntry<Item> getItemEntry(ResourceLocation item) {
+    public UnificationEntry<Item> getItemEntry(Identifier item) {
         return unificationLookup.getItemEntry(item);
     }
 
     @Nullable
     @Override
-    public TagKey<Item> getRelevantItemTag(ResourceLocation item) {
+    public TagKey<Item> getRelevantItemTag(Identifier item) {
         return unificationLookup.getRelevantItemTag(item);
     }
 
     @Nullable
     @Override
-    public UnificationEntry<Item> getVariantItemTarget(ResourceLocation item) {
+    public UnificationEntry<Item> getVariantItemTarget(Identifier item) {
         return unificationLookup.getVariantItemTarget(item);
     }
 
     @Nullable
     @Override
-    public UnificationEntry<Item> getTagTargetItem(TagKey<Item> tag, Predicate<ResourceLocation> itemFilter) {
+    public UnificationEntry<Item> getTagTargetItem(TagKey<Item> tag, Predicate<Identifier> itemFilter) {
         return unificationLookup.getTagTargetItem(tag, itemFilter);
     }
 

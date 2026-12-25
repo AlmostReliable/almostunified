@@ -1,7 +1,7 @@
 package com.almostreliable.unified.unification;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -28,9 +28,9 @@ public final class StoneVariantsImpl implements StoneVariants {
     private final Map<TagKey<Item>, Boolean> isOreTagCache = new HashMap<>();
 
     private final List<String> stoneVariants;
-    private final Map<ResourceLocation, String> itemToStoneVariant;
+    private final Map<Identifier, String> itemToStoneVariant;
 
-    private StoneVariantsImpl(Collection<String> stoneVariants, Map<ResourceLocation, String> itemToStoneVariant) {
+    private StoneVariantsImpl(Collection<String> stoneVariants, Map<Identifier, String> itemToStoneVariant) {
         this.stoneVariants = sortStoneVariants(stoneVariants);
         this.itemToStoneVariant = itemToStoneVariant;
     }
@@ -44,7 +44,7 @@ public final class StoneVariantsImpl implements StoneVariants {
         Set<TagKey<Block>> stoneVariantBlockTags = new HashSet<>();
 
         for (String stoneVariant : stoneVariants) {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath("c", "ores_in_ground/" + stoneVariant);
+            Identifier id = Identifier.fromNamespaceAndPath("c", "ores_in_ground/" + stoneVariant);
             stoneVariantItemTags.add(TagKey.create(Registries.ITEM, id));
             stoneVariantBlockTags.add(TagKey.create(Registries.BLOCK, id));
         }
@@ -52,10 +52,10 @@ public final class StoneVariantsImpl implements StoneVariants {
         var itemToStoneVariantTag = mapEntriesToStoneVariantTags(stoneVariantItemTags, itemTags);
         var blockToStoneVariantTag = mapEntriesToStoneVariantTags(stoneVariantBlockTags, blockTags);
 
-        Map<ResourceLocation, String> itemToStoneVariant = new HashMap<>();
+        Map<Identifier, String> itemToStoneVariant = new HashMap<>();
 
         for (var entry : itemToStoneVariantTag.entrySet()) {
-            ResourceLocation item = entry.getKey();
+            Identifier item = entry.getKey();
             TagKey<Item> tag = entry.getValue();
             String itemTagStoneVariant = getVariantFromStoneVariantTag(stoneVariants, tag);
             if (itemTagStoneVariant != null) {
@@ -64,7 +64,7 @@ public final class StoneVariantsImpl implements StoneVariants {
         }
 
         for (var entry : blockToStoneVariantTag.entrySet()) {
-            ResourceLocation item = entry.getKey();
+            Identifier item = entry.getKey();
             TagKey<Block> tag = entry.getValue();
             String blockTagStoneVariant = getVariantFromStoneVariantTag(stoneVariants, tag);
             if (blockTagStoneVariant == null) continue;
@@ -86,18 +86,18 @@ public final class StoneVariantsImpl implements StoneVariants {
      * @param <T>              the tag type
      * @return the entry to stone variant tag mapping
      */
-    private static <T> Map<ResourceLocation, TagKey<T>> mapEntriesToStoneVariantTags(
+    private static <T> Map<Identifier, TagKey<T>> mapEntriesToStoneVariantTags(
         Set<TagKey<T>> stoneVariantTags,
         VanillaTagWrapper<T> tags
     ) {
-        Map<ResourceLocation, TagKey<T>> idToStoneVariantTag = new HashMap<>();
+        Map<Identifier, TagKey<T>> idToStoneVariantTag = new HashMap<>();
 
         for (var stoneVariantTag : stoneVariantTags) {
             for (var holder : tags.get(stoneVariantTag)) {
-                ResourceLocation id = holder
+                Identifier id = holder
                     .unwrapKey()
                     .orElseThrow(() -> new IllegalStateException("Tag is not bound for holder " + holder))
-                    .location();
+                    .identifier();
 
                 var oldTag = idToStoneVariantTag.put(id, stoneVariantTag);
                 if (oldTag != null) {
@@ -136,7 +136,7 @@ public final class StoneVariantsImpl implements StoneVariants {
     }
 
     @Override
-    public String getStoneVariant(ResourceLocation item) {
+    public String getStoneVariant(Identifier item) {
         return itemToStoneVariant.computeIfAbsent(item, this::computeStoneVariant);
     }
 
@@ -159,12 +159,12 @@ public final class StoneVariantsImpl implements StoneVariants {
     }
 
     /**
-     * Implementation logic for caching in {@link #getStoneVariant(ResourceLocation)}.
+     * Implementation logic for caching in {@link #getStoneVariant(Identifier)}.
      *
      * @param item the item to get the stone variant of
      * @return the stone variant of the item
      */
-    private String computeStoneVariant(ResourceLocation item) {
+    private String computeStoneVariant(Identifier item) {
         for (String stoneVariant : stoneVariants) {
             if (item.getPath().contains(stoneVariant + "_") || item.getPath().endsWith("_" + stoneVariant)) {
                 return stoneVariant.equals("stone") ? "" : stoneVariant;

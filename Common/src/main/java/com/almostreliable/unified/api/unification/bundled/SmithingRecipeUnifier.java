@@ -1,6 +1,6 @@
 package com.almostreliable.unified.api.unification.bundled;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.api.constant.RecipeConstants;
 import com.almostreliable.unified.api.unification.recipe.RecipeData;
@@ -26,8 +26,8 @@ import com.almostreliable.unified.api.unification.recipe.UnificationHelper;
 public final class SmithingRecipeUnifier implements RecipeUnifier {
 
     public static final SmithingRecipeUnifier INSTANCE = new SmithingRecipeUnifier();
-    public static final ResourceLocation TRANSFORM_TYPE = ResourceLocation.withDefaultNamespace("smithing_transform");
-    public static final ResourceLocation TRIM_TYPE = ResourceLocation.withDefaultNamespace("smithing_trim");
+    public static final Identifier TRANSFORM_TYPE = Identifier.withDefaultNamespace("smithing_transform");
+    public static final Identifier TRIM_TYPE = Identifier.withDefaultNamespace("smithing_trim");
     public static final String ADDITION_PROPERTY = "addition";
     public static final String BASE_PROPERTY = "base";
     public static final String TEMPLATE_PROPERTY = "template";

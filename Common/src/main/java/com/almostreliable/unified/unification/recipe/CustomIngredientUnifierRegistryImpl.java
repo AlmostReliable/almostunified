@@ -1,6 +1,6 @@
 package com.almostreliable.unified.unification.recipe;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.api.unification.recipe.CustomIngredientUnifier;
 import com.almostreliable.unified.api.unification.recipe.CustomIngredientUnifierRegistry;
@@ -12,16 +12,16 @@ import java.util.Map;
 
 public class CustomIngredientUnifierRegistryImpl implements CustomIngredientUnifierRegistry {
 
-    private final Map<ResourceLocation, CustomIngredientUnifier> ingredientUnifiersByType = new HashMap<>();
+    private final Map<Identifier, CustomIngredientUnifier> ingredientUnifiersByType = new HashMap<>();
 
     @Override
-    public void registerForType(ResourceLocation type, CustomIngredientUnifier customIngredientUnifier) {
+    public void registerForType(Identifier type, CustomIngredientUnifier customIngredientUnifier) {
         ingredientUnifiersByType.put(type, customIngredientUnifier);
     }
 
     @Nullable
     @Override
-    public CustomIngredientUnifier getCustomIngredientUnifier(ResourceLocation type) {
+    public CustomIngredientUnifier getCustomIngredientUnifier(Identifier type) {
         return ingredientUnifiersByType.get(type);
     }
 }

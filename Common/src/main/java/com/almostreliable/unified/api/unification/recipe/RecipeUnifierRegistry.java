@@ -1,6 +1,6 @@
 package com.almostreliable.unified.api.unification.recipe;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.api.unification.bundled.GenericRecipeUnifier;
 
@@ -23,7 +23,7 @@ public interface RecipeUnifierRegistry {
      * @param recipeType    the recipe type to register the recipe unifier for
      * @param recipeUnifier the recipe unifier
      */
-    void registerForRecipeType(ResourceLocation recipeType, RecipeUnifier recipeUnifier);
+    void registerForRecipeType(Identifier recipeType, RecipeUnifier recipeUnifier);
 
     /**
      * Registers a {@link RecipeUnifier} for a specific mod id.

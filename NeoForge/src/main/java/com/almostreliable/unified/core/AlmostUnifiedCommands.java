@@ -4,6 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permissions;
 
 import com.almostreliable.unified.api.constant.ModConstants;
 import com.almostreliable.unified.unification.worldgen.WorldStripper;
@@ -23,7 +24,7 @@ public final class AlmostUnifiedCommands {
         var radiusArgument = Commands.argument(RADIUS, IntegerArgumentType.integer(0, 16 * 8))
             .executes(AlmostUnifiedCommands::onStripCommand);
         var stripSubCommand = Commands.literal("strip")
-            .requires(source -> source.hasPermission(2))
+            .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
             .then(radiusArgument)
             .executes(AlmostUnifiedCommands::onStripCommand);
         var mainCommand = Commands.literal(ModConstants.ALMOST_UNIFIED)

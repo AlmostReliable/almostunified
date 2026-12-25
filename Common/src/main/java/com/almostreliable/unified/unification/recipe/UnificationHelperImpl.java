@@ -1,7 +1,7 @@
 package com.almostreliable.unified.unification.recipe;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -28,7 +28,7 @@ public record UnificationHelperImpl(
 
     @Nullable
     @Override
-    public CustomIngredientUnifier getCustomIngredientUnifier(ResourceLocation type) {
+    public CustomIngredientUnifier getCustomIngredientUnifier(Identifier type) {
         return ingredientUnifierRegistry.getCustomIngredientUnifier(type);
     }
 
@@ -91,7 +91,7 @@ public record UnificationHelperImpl(
     public boolean unifyInputTag(JsonObject jsonObject) {
         if (!(jsonObject.get(RecipeConstants.TAG) instanceof JsonPrimitive jsonPrimitive)) return false;
 
-        var tag = TagKey.create(Registries.ITEM, ResourceLocation.parse(jsonPrimitive.getAsString()));
+        var tag = TagKey.create(Registries.ITEM, Identifier.parse(jsonPrimitive.getAsString()));
         var substituteTag = AlmostUnified.INSTANCE.getRuntimeOrThrow().getTagSubstitutions().getSubstituteTag(tag);
         if (substituteTag == null) return false;
 
@@ -104,7 +104,7 @@ public record UnificationHelperImpl(
     public boolean unifyInputItem(JsonObject jsonObject) {
         if (!(jsonObject.get(RecipeConstants.ITEM) instanceof JsonPrimitive jsonPrimitive)) return false;
 
-        ResourceLocation item = ResourceLocation.parse(jsonPrimitive.getAsString());
+        Identifier item = Identifier.parse(jsonPrimitive.getAsString());
         var tag = getUnificationLookup.getRelevantItemTag(item);
         if (tag != null) {
             jsonObject.remove(RecipeConstants.ITEM);
@@ -193,7 +193,7 @@ public record UnificationHelperImpl(
     public boolean unifyOutputTag(JsonObject jsonObject, boolean tagsToItems) {
         if (!(jsonObject.get(RecipeConstants.TAG) instanceof JsonPrimitive jsonPrimitive)) return false;
 
-        var tag = TagKey.create(Registries.ITEM, ResourceLocation.parse(jsonPrimitive.getAsString()));
+        var tag = TagKey.create(Registries.ITEM, Identifier.parse(jsonPrimitive.getAsString()));
 
         if (tagsToItems) {
             return handleTagToItemReplacement(jsonObject, tag);
@@ -242,7 +242,7 @@ public record UnificationHelperImpl(
     @Override
     @Nullable
     public JsonPrimitive handleOutputItemReplacement(JsonPrimitive jsonPrimitive) {
-        ResourceLocation item = ResourceLocation.parse(jsonPrimitive.getAsString());
+        Identifier item = Identifier.parse(jsonPrimitive.getAsString());
         var entry = getUnificationLookup.getVariantItemTarget(item);
         if (entry == null || entry.id().equals(item)) return null;
         return new JsonPrimitive(entry.id().toString());
@@ -265,7 +265,7 @@ public record UnificationHelperImpl(
             return null;
         }
 
-        ResourceLocation type = ResourceLocation.tryParse(jsonPrimitive.getAsString());
+        Identifier type = Identifier.tryParse(jsonPrimitive.getAsString());
         if (type == null) return null;
 
         CustomIngredientUnifier unifier = getCustomIngredientUnifier(type);

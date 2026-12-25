@@ -1,6 +1,6 @@
 package com.almostreliable.unified.api.unification.recipe;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Basic information about a recipe used for determination of the correct {@link RecipeUnifier}.
@@ -10,18 +10,18 @@ import net.minecraft.resources.ResourceLocation;
 public interface RecipeData {
 
     /**
-     * Returns the recipe id as a {@link ResourceLocation}.
+     * Returns the recipe id as a {@link Identifier}.
      *
      * @return the id
      */
-    ResourceLocation getId();
+    Identifier getId();
 
     /**
-     * Returns the recipe type as a {@link ResourceLocation}.
+     * Returns the recipe type as a {@link Identifier}.
      *
      * @return the recipe type
      */
-    ResourceLocation getType();
+    Identifier getType();
 
     /**
      * Checks if the current recipe contains the property with the given key.

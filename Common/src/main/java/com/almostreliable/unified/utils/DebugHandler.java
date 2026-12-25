@@ -1,6 +1,6 @@
 package com.almostreliable.unified.utils;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.AlmostUnifiedCommon;
 import com.almostreliable.unified.api.unification.UnificationLookup;
@@ -38,7 +38,7 @@ public final class DebugHandler {
     private static final String TAGS = "tags.txt";
     private static final String UNIFICATION = "unification.txt";
 
-    private final Set<ResourceLocation> recipeErrors = new HashSet<>();
+    private final Set<Identifier> recipeErrors = new HashSet<>();
     private final DebugConfig config;
     private final String lastRun;
 
@@ -53,7 +53,7 @@ public final class DebugHandler {
         this.lastRun = "# Last run: " + DATE_FORMAT.format(new Date(System.currentTimeMillis()));
     }
 
-    public void onRunStart(Map<ResourceLocation, JsonElement> recipes, UnificationLookup unificationLookup) {
+    public void onRunStart(Map<Identifier, JsonElement> recipes, UnificationLookup unificationLookup) {
         dumpTags(unificationLookup);
         dumpRecipes(RECIPES_BEFORE, recipes);
         recipesBefore = recipes.size();
@@ -65,7 +65,7 @@ public final class DebugHandler {
         endTime = System.currentTimeMillis();
     }
 
-    public void onRunEnd(Map<ResourceLocation, JsonElement> recipes) {
+    public void onRunEnd(Map<Identifier, JsonElement> recipes) {
         Preconditions.checkArgument(recipesBefore >= 0, "recipesBefore not set");
         Preconditions.checkArgument(startTime > 0, "startTime not set");
         Preconditions.checkArgument(endTime > 0, "endTime not set");
@@ -77,7 +77,7 @@ public final class DebugHandler {
         dumpDuplicates();
     }
 
-    public void collectRecipeError(ResourceLocation recipeId) {
+    public void collectRecipeError(Identifier recipeId) {
         Preconditions.checkNotNull(transformerResult, "transformerResult not set");
         if (transformerResult.getUnifiedRecipes().contains(recipeId)) {
             recipeErrors.add(recipeId);
@@ -124,7 +124,7 @@ public final class DebugHandler {
         );
     }
 
-    private void dumpRecipes(String fileName, Map<ResourceLocation, JsonElement> recipes) {
+    private void dumpRecipes(String fileName, Map<Identifier, JsonElement> recipes) {
         if (!config.shouldDumpRecipes()) return;
 
         int maxLength = getMaxLength(recipes.keySet(), id -> id.toString().length());
@@ -293,15 +293,15 @@ public final class DebugHandler {
         return StringUtils.leftPad(v.toString(), size);
     }
 
-    private Stream<ResourceLocation> getSortedUnifiedRecipeTypes() {
+    private Stream<Identifier> getSortedUnifiedRecipeTypes() {
         Preconditions.checkNotNull(transformerResult);
         return transformerResult
             .getUnifiedRecipeTypes()
             .stream()
-            .sorted(Comparator.comparing(ResourceLocation::toString));
+            .sorted(Comparator.comparing(Identifier::toString));
     }
 
-    private Stream<RecipeLink> getSortedUnifiedRecipes(ResourceLocation type) {
+    private Stream<RecipeLink> getSortedUnifiedRecipes(Identifier type) {
         Preconditions.checkNotNull(transformerResult);
         return transformerResult
             .getUnifiedRecipesByType(type)

@@ -1,7 +1,8 @@
 package com.almostreliable.unified.unification;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -34,14 +35,14 @@ public final class UnificationLookupImpl implements UnificationLookup {
     private final StoneVariants stoneVariants;
     private final TagSubstitutions tagSubstitutions;
     private final Map<TagKey<Item>, Set<UnificationEntry<Item>>> tagsToEntries;
-    private final Map<ResourceLocation, UnificationEntry<Item>> idsToEntries;
+    private final Map<Identifier, UnificationEntry<Item>> idsToEntries;
 
     private UnificationLookupImpl(
         ModPriorities modPriorities,
         StoneVariants stoneVariants,
         TagSubstitutions tagSubstitutions,
         Map<TagKey<Item>, Set<UnificationEntry<Item>>> tagsToEntries,
-        Map<ResourceLocation, UnificationEntry<Item>> idsToEntries
+        Map<Identifier, UnificationEntry<Item>> idsToEntries
     ) {
         this.modPriorities = modPriorities;
         this.stoneVariants = stoneVariants;
@@ -62,20 +63,20 @@ public final class UnificationLookupImpl implements UnificationLookup {
 
     @Nullable
     @Override
-    public UnificationEntry<Item> getItemEntry(ResourceLocation item) {
+    public UnificationEntry<Item> getItemEntry(Identifier item) {
         return idsToEntries.get(item);
     }
 
     @Nullable
     @Override
-    public TagKey<Item> getRelevantItemTag(ResourceLocation item) {
+    public TagKey<Item> getRelevantItemTag(Identifier item) {
         UnificationEntry<Item> entry = idsToEntries.get(item);
         return entry == null ? null : entry.tag();
     }
 
     @Nullable
     @Override
-    public UnificationEntry<Item> getVariantItemTarget(ResourceLocation item) {
+    public UnificationEntry<Item> getVariantItemTarget(Identifier item) {
         var tag = getRelevantItemTag(item);
         if (tag == null) return null;
 
@@ -89,7 +90,7 @@ public final class UnificationLookupImpl implements UnificationLookup {
 
     @Nullable
     @Override
-    public UnificationEntry<Item> getTagTargetItem(TagKey<Item> tag, Predicate<ResourceLocation> itemFilter) {
+    public UnificationEntry<Item> getTagTargetItem(TagKey<Item> tag, Predicate<Identifier> itemFilter) {
         var substituteTag = tagSubstitutions.getSubstituteTag(tag);
         var tagToCheck = substituteTag != null ? substituteTag : tag;
 
@@ -107,8 +108,8 @@ public final class UnificationLookupImpl implements UnificationLookup {
     public boolean isUnifiedIngredientItem(Ingredient ingredient, ItemStack item) {
         Set<TagKey<Item>> checkedTags = new HashSet<>();
 
-        for (ItemStack stack : ingredient.getItems()) {
-            ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        for (Holder<Item> stack : ingredient.items().toList()) {
+            Identifier itemId = BuiltInRegistries.ITEM.getKey(stack.value());
 
             var relevantTag = getRelevantItemTag(itemId);
             if (relevantTag == null || checkedTags.contains(relevantTag)) continue;
@@ -143,8 +144,8 @@ public final class UnificationLookupImpl implements UnificationLookup {
             tagsToEntries.computeIfAbsent(tag, $ -> new HashSet<>()).add(entry);
         }
 
-        public Builder put(TagKey<Item> tag, ResourceLocation... ids) {
-            for (ResourceLocation id : ids) {
+        public Builder put(TagKey<Item> tag, Identifier... ids) {
+            for (Identifier id : ids) {
                 put(tag, new UnificationEntryImpl<>(BuiltInRegistries.ITEM, id));
             }
 
@@ -161,7 +162,7 @@ public final class UnificationLookupImpl implements UnificationLookup {
 
         public UnificationLookup build(ModPriorities modPriorities, StoneVariants stoneVariants, TagSubstitutions tagSubstitutions) {
             ImmutableMap.Builder<TagKey<Item>, Set<UnificationEntry<Item>>> tagsToEntriesBuilder = ImmutableMap.builder();
-            ImmutableMap.Builder<ResourceLocation, UnificationEntry<Item>> idsToEntriesBuilder = ImmutableMap.builder();
+            ImmutableMap.Builder<Identifier, UnificationEntry<Item>> idsToEntriesBuilder = ImmutableMap.builder();
 
             tagsToEntries.forEach((tag, entries) -> {
                 ImmutableSet.Builder<UnificationEntry<Item>> entrySetBuilder = ImmutableSet.builder();

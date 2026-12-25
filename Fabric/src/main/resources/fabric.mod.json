@@ -18,6 +18,9 @@
     "main": [
       "com.almostreliable.unified.AlmostUnifiedFabric"
     ],
+    "client": [
+      "com.almostreliable.unified.AlmostUnifiedFabricClient"
+    ],
     "jei_mod_plugin": [
       "com.almostreliable.unified.compat.viewer.AlmostJEI"
     ],
@@ -38,7 +41,7 @@
   "depends": {
     "fabric": ">=${fabricApiVersion}",
     "minecraft": ">=${minecraftVersion}",
-    "java": ">=17"
+    "java": ">=21"
   },
   "suggests": {
     "jei": ">=${jeiVersion}",

@@ -10,7 +10,7 @@ import net.neoforged.neoforge.common.conditions.ICondition;
 
 public record RecipeLoadCondition(boolean conditionsMet) implements ICondition {
 
-    public static final String ID = Utils.getRL("conditional").toString();
+    public static final String ID = Utils.getIdentifier("conditional").toString();
     public static final String CONDITIONS_MET = "conditions_met";
     public static final MapCodec<RecipeLoadCondition> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
         Codec.BOOL.fieldOf(CONDITIONS_MET).forGetter(RecipeLoadCondition::conditionsMet)

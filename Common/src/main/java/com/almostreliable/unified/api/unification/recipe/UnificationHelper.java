@@ -1,6 +1,6 @@
 package com.almostreliable.unified.api.unification.recipe;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -42,13 +42,13 @@ public interface UnificationHelper {
     /**
      * Returns the {@link CustomIngredientUnifier} for the given type used in the {@link JsonObject}.
      *
-     * @param type the value of the type property of the {@link JsonObject} as a {@link ResourceLocation}
+     * @param type the value of the type property of the {@link JsonObject} as a {@link Identifier}
      * @return the {@link CustomIngredientUnifier} or null if no custom unifier is associated with the given type
      *
      * @since 1.2.0
      */
     @Nullable
-    CustomIngredientUnifier getCustomIngredientUnifier(ResourceLocation type);
+    CustomIngredientUnifier getCustomIngredientUnifier(Identifier type);
 
     /**
      * Fetches all entries of the given {@link RecipeJson} under the specified keys and unifies them as inputs.<br>

@@ -5,8 +5,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
@@ -25,17 +25,17 @@ import java.util.Set;
 
 public class WorldGenUnifier {
 
-    public static final ResourceLocation UNKNOWN_FEATURE_ID = Utils.getRL("unknown_feature_id");
+    public static final Identifier UNKNOWN_FEATURE_ID = Utils.getIdentifier("unknown_feature_id");
     private final Registry<ConfiguredFeature<?, ?>> cfRegistry;
     private final Set<Holder.Reference<ConfiguredFeature<?, ?>>> featuresToRemove = new HashSet<>();
 
     public WorldGenUnifier(RegistryAccess registryAccess) {
-        this.cfRegistry = registryAccess.registryOrThrow(Registries.CONFIGURED_FEATURE);
+        this.cfRegistry = registryAccess.lookupOrThrow(Registries.CONFIGURED_FEATURE);
     }
 
     public void process() {
         var unificationLookup = AlmostUnified.INSTANCE.getRuntimeOrThrow().getUnificationLookup();
-        cfRegistry.holders().forEach(holder -> {
+        cfRegistry.listElements().forEach(holder -> {
             switch (handleConfiguredFeature(unificationLookup, holder)) {
                 case SAME -> {
                     // do nothing
@@ -43,14 +43,14 @@ public class WorldGenUnifier {
                 case REMOVE -> {
                     AlmostUnifiedCommon.LOGGER.info(
                         "[WorldGen] Mark ConfiguredFeature '{}' for removal:",
-                        holder.unwrapKey().map(ResourceKey::location).orElse(UNKNOWN_FEATURE_ID)
+                        holder.unwrapKey().map(ResourceKey::identifier).orElse(UNKNOWN_FEATURE_ID)
                     );
                     featuresToRemove.add(holder);
                 }
                 case CHANGE -> {
                     AlmostUnifiedCommon.LOGGER.info(
                         "[WorldGen] Changed ConfiguredFeature '{}':",
-                        holder.unwrapKey().map(ResourceKey::location).orElse(UNKNOWN_FEATURE_ID)
+                        holder.unwrapKey().map(ResourceKey::identifier).orElse(UNKNOWN_FEATURE_ID)
                     );
                 }
             }
@@ -88,7 +88,7 @@ public class WorldGenUnifier {
             return false;
         }
 
-        var blockId = ref.key().location();
+        var blockId = ref.key().identifier();
         var replacement = unificationLookup.getVariantItemTarget(blockId);
         if (replacement == null || replacement.id().equals(blockId)) {
             return false;

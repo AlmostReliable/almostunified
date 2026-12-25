@@ -1,6 +1,6 @@
 package com.almostreliable.unified.compat;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.AlmostUnifiedCommon;
 import com.almostreliable.unified.api.constant.ModConstants;
@@ -56,7 +56,7 @@ public final class PluginManager {
         String ids = sortedPlugins
             .stream()
             .map(AlmostUnifiedPlugin::getPluginId)
-            .map(ResourceLocation::toString)
+            .map(Identifier::toString)
             .collect(Collectors.joining(", "));
         AlmostUnifiedCommon.LOGGER.info("Loaded plugins: {}", ids);
 

@@ -7,6 +7,7 @@ val fabricLoaderVersion: String by project
 val jeiVersion: String by project
 val reiVersion: String by project
 val emiVersion: String by project
+val emiMcVersion: String by project
 
 plugins {
     id("com.github.gmazzo.buildconfig") version "4.0.4"
@@ -35,7 +36,8 @@ dependencies {
     modCompileOnly("mezz.jei:jei-$minecraftVersion-common-api:$jeiVersion") // required for jei plugin
     modCompileOnly("me.shedaniel:RoughlyEnoughItems-api:$reiVersion") // required for rei plugin
     compileOnly("me.shedaniel:REIPluginCompatibilities-forge-annotations:9.+") // required to disable rei compat layer
-    modCompileOnly("dev.emi:emi-xplat-intermediary:$emiVersion+$minecraftVersion:api") // required for emi plugin
+    // TODO: Change back to minecraftVersion when EMI 1.21.11 releases
+    modCompileOnly("dev.emi:emi-xplat-intermediary:$emiVersion+$emiMcVersion:api") // required for emi plugin
 }
 
 buildConfig {

@@ -1,6 +1,6 @@
 package com.almostreliable.unified.core;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -220,7 +220,7 @@ public final class AlmostUnifiedRuntimeImpl implements AlmostUnifiedRuntime {
         return unificationSettings;
     }
 
-    public void run(Map<ResourceLocation, JsonElement> recipes, RecipeManager recipeManager) {
+    public void run(Map<Identifier, JsonElement> recipes, RecipeManager recipeManager) {
         debugHandler.onRunStart(recipes, compositeUnificationLookup);
 
         var factory = AlmostUnifiedPlatform.INSTANCE.getRecipeLinkFactory(
@@ -310,7 +310,7 @@ public final class AlmostUnifiedRuntimeImpl implements AlmostUnifiedRuntime {
 
         @Nullable
         @Override
-        public UnificationEntry<Item> getItemEntry(ResourceLocation item) {
+        public UnificationEntry<Item> getItemEntry(Identifier item) {
             for (var unificationLookup : unificationLookups) {
                 var resultItem = unificationLookup.getItemEntry(item);
                 if (resultItem != null) {
@@ -323,7 +323,7 @@ public final class AlmostUnifiedRuntimeImpl implements AlmostUnifiedRuntime {
 
         @Nullable
         @Override
-        public TagKey<Item> getRelevantItemTag(ResourceLocation item) {
+        public TagKey<Item> getRelevantItemTag(Identifier item) {
             for (var unificationLookup : unificationLookups) {
                 TagKey<Item> tag = unificationLookup.getRelevantItemTag(item);
                 if (tag != null) {
@@ -335,7 +335,7 @@ public final class AlmostUnifiedRuntimeImpl implements AlmostUnifiedRuntime {
         }
 
         @Override
-        public UnificationEntry<Item> getVariantItemTarget(ResourceLocation item) {
+        public UnificationEntry<Item> getVariantItemTarget(Identifier item) {
             for (var unificationLookup : unificationLookups) {
                 var resultItem = unificationLookup.getVariantItemTarget(item);
                 if (resultItem != null) {
@@ -347,7 +347,7 @@ public final class AlmostUnifiedRuntimeImpl implements AlmostUnifiedRuntime {
         }
 
         @Override
-        public UnificationEntry<Item> getTagTargetItem(TagKey<Item> tag, Predicate<ResourceLocation> itemFilter) {
+        public UnificationEntry<Item> getTagTargetItem(TagKey<Item> tag, Predicate<Identifier> itemFilter) {
             for (var unificationLookup : unificationLookups) {
                 var result = unificationLookup.getTagTargetItem(tag, itemFilter);
                 if (result != null) {

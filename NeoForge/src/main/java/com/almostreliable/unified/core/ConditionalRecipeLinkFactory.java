@@ -1,6 +1,6 @@
 package com.almostreliable.unified.core;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 
 import com.almostreliable.unified.unification.recipe.RecipeLink;
@@ -32,7 +32,7 @@ public class ConditionalRecipeLinkFactory implements RecipeLinkFactory {
 
     @Nullable
     @Override
-    public RecipeLink create(ResourceLocation id, JsonObject originalRecipe) {
+    public RecipeLink create(Identifier id, JsonObject originalRecipe) {
         var conditions = originalRecipe.get(ConditionalOps.DEFAULT_CONDITIONS_KEY);
         if (conditions == null) {
             return RecipeLink.of(id, originalRecipe);

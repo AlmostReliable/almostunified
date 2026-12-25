@@ -1,6 +1,6 @@
 package com.almostreliable.unified.core;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.api.constant.ModConstants;
 import com.almostreliable.unified.api.plugin.AlmostUnifiedNeoPlugin;
@@ -26,8 +26,8 @@ import java.util.List;
 public class NeoForgePlugin implements AlmostUnifiedPlugin {
 
     @Override
-    public ResourceLocation getPluginId() {
-        return Utils.getRL("neoforge");
+    public Identifier getPluginId() {
+        return Utils.getIdentifier("neoforge");
     }
 
     @Override
@@ -40,11 +40,11 @@ public class NeoForgePlugin implements AlmostUnifiedPlugin {
         ).forEach(modId -> registry.registerForModId(modId, new ArsNouveauRecipeUnifier()));
         registry.registerForModId(ModConstants.CYCLIC, new CyclicRecipeUnifier());
         registry.registerForRecipeType(
-            ResourceLocation.fromNamespaceAndPath(ModConstants.ENDER_IO, "sag_milling"),
+            Identifier.fromNamespaceAndPath(ModConstants.ENDER_IO, "sag_milling"),
             new EnderIORecipeUnifier()
         );
         registry.registerForRecipeType(
-            ResourceLocation.fromNamespaceAndPath(ModConstants.ENVIRONMENTAL_TECH, "void_miner_drops"),
+            Identifier.fromNamespaceAndPath(ModConstants.ENVIRONMENTAL_TECH, "void_miner_drops"),
             new EnvironmentalTechRecipeUnifier()
         );
         registry.registerForModId(ModConstants.INTEGRATED_DYNAMICS, new IntegratedDynamicsRecipeUnifier());
@@ -53,7 +53,7 @@ public class NeoForgePlugin implements AlmostUnifiedPlugin {
         registry.registerForModId(ModConstants.PRODUCTIVE_TREES, new ProductiveTreesRecipeUnifier());
         registry.registerForModId(ModConstants.THEURGY, new TheurgyRecipeUnifier());
         registry.registerForRecipeType(
-            ResourceLocation.fromNamespaceAndPath(ModConstants.THEURGY, "divination_rod"),
+            Identifier.fromNamespaceAndPath(ModConstants.THEURGY, "divination_rod"),
             ShapedRecipeUnifier.INSTANCE
         );
     }
@@ -61,7 +61,7 @@ public class NeoForgePlugin implements AlmostUnifiedPlugin {
     @Override
     public void registerCustomIngredientUnifiers(CustomIngredientUnifierRegistry registry) {
         registry.registerForType(
-            ResourceLocation.fromNamespaceAndPath("neoforge", "compound"),
+            Identifier.fromNamespaceAndPath("neoforge", "compound"),
             new CompoundIngredientUnifier()
         );
     }

@@ -19,7 +19,7 @@ public class ServerLifecycleHooksMixin {
     @Inject(method = "runModifiers", at = @At("HEAD"), remap = false)
     private static void almostunified$injectRegistryAccess(MinecraftServer server, CallbackInfo ci) {
         var registryAccess = server.registryAccess();
-        var biomeModifiers = registryAccess.registryOrThrow(NeoForgeRegistries.Keys.BIOME_MODIFIERS);
+        var biomeModifiers = registryAccess.lookupOrThrow(NeoForgeRegistries.Keys.BIOME_MODIFIERS);
         for (var bm : biomeModifiers) {
             if (bm instanceof WorldGenBiomeModifier wgbm) {
                 try {

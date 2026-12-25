@@ -1,6 +1,6 @@
 package com.almostreliable.unified.api.plugin;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.api.unification.recipe.CustomIngredientUnifier;
 import com.almostreliable.unified.api.unification.recipe.CustomIngredientUnifierRegistry;
@@ -28,7 +28,7 @@ public interface AlmostUnifiedPlugin {
      *
      * @return the plugin id
      */
-    ResourceLocation getPluginId();
+    Identifier getPluginId();
 
     /**
      * Allows registration of custom {@link RecipeUnifier}s.

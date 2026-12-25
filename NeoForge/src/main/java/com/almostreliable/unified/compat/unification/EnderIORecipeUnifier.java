@@ -1,7 +1,7 @@
 package com.almostreliable.unified.compat.unification;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 
 import com.almostreliable.unified.api.constant.RecipeConstants;
@@ -40,7 +40,7 @@ public class EnderIORecipeUnifier implements RecipeUnifier {
             }
 
             if (itemObject.get(RecipeConstants.TAG) instanceof JsonPrimitive tagPrimitive) {
-                var tag = TagKey.create(Registries.ITEM, ResourceLocation.parse(tagPrimitive.getAsString()));
+                var tag = TagKey.create(Registries.ITEM, Identifier.parse(tagPrimitive.getAsString()));
                 helper.handleTagToItemReplacement(itemObject, RecipeConstants.ID, tag);
             }
         }

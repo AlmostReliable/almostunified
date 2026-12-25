@@ -3,9 +3,12 @@ package com.almostreliable.unified.compat.viewer;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -31,10 +34,10 @@ import java.util.Map;
  * This recipe is used to track which recipes were unified. It is NOT used for crafting.
  * Each tracker will hold one namespace with a list of recipes that were unified for it.
  */
-public record ClientRecipeTracker(String namespace, Map<ResourceLocation, ClientRecipeLink> recipes)
+public record ClientRecipeTracker(String namespace, Map<Identifier, ClientRecipeLink> recipes)
     implements Recipe<RecipeInput> {
 
-    public static final ResourceLocation ID = Utils.getRL("client_recipe_tracker");
+    public static final Identifier ID = Utils.getIdentifier("client_recipe_tracker");
     public static final String RECIPES = "recipes";
     public static final String NAMESPACE = "namespace";
     public static final int UNIFIED_FLAG = 1;
@@ -74,23 +77,22 @@ public record ClientRecipeTracker(String namespace, Map<ResourceLocation, Client
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return false;
+    public PlacementInfo placementInfo() {
+        return PlacementInfo.NOT_PLACEABLE;
     }
 
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return ItemStack.EMPTY;
+    public RecipeBookCategory recipeBookCategory() {
+        return RecipeBookCategories.CRAFTING_MISC;
     }
-    //</editor-fold>
 
     @Override
-    public RecipeSerializer<?> getSerializer() {
+    public RecipeSerializer<? extends Recipe<RecipeInput>> getSerializer() {
         return SERIALIZER;
     }
 
     @Override
-    public RecipeType<?> getType() {
+    public RecipeType<? extends Recipe<RecipeInput>> getType() {
         return TYPE;
     }
 
@@ -99,11 +101,11 @@ public record ClientRecipeTracker(String namespace, Map<ResourceLocation, Client
     }
 
     @Nullable
-    public ClientRecipeLink getLink(ResourceLocation recipeId) {
+    public ClientRecipeLink getLink(Identifier recipeId) {
         return recipes.get(recipeId);
     }
 
-    public record ClientRecipeLink(ResourceLocation id, boolean isUnified, boolean isDuplicate) {}
+    public record ClientRecipeLink(Identifier id, boolean isUnified, boolean isDuplicate) {}
 
     public List<String> getLinkStrings() {
         return recipes.values().stream().map(l -> createRaw(l.isUnified, l.isDuplicate, l.id.getPath())).toList();
@@ -141,7 +143,7 @@ public record ClientRecipeTracker(String namespace, Map<ResourceLocation, Client
                 int size = buffer.readInt();
                 String namespace = buffer.readUtf();
 
-                ImmutableMap.Builder<ResourceLocation, ClientRecipeLink> builder = ImmutableMap.builder();
+                ImmutableMap.Builder<Identifier, ClientRecipeLink> builder = ImmutableMap.builder();
                 for (int i = 0; i < size; i++) {
                     String raw = buffer.readUtf();
                     ClientRecipeLink clientRecipeLink = parseRaw(namespace, raw);
@@ -192,7 +194,7 @@ public record ClientRecipeTracker(String namespace, Map<ResourceLocation, Client
         }
 
         private static ClientRecipeTracker of(String namespace, List<String> recipes) {
-            ImmutableMap.Builder<ResourceLocation, ClientRecipeLink> builder = ImmutableMap.builder();
+            ImmutableMap.Builder<Identifier, ClientRecipeLink> builder = ImmutableMap.builder();
 
             for (String recipe : recipes) {
                 ClientRecipeLink link = parseRaw(namespace, recipe);
@@ -215,7 +217,7 @@ public record ClientRecipeTracker(String namespace, Map<ResourceLocation, Client
             boolean isUnified = (flag & UNIFIED_FLAG) != 0;
             boolean isDuplicate = (flag & DUPLICATE_FLAG) != 0;
             return new ClientRecipeLink(
-                ResourceLocation.fromNamespaceAndPath(namespace, split[1]),
+                Identifier.fromNamespaceAndPath(namespace, split[1]),
                 isUnified,
                 isDuplicate
             );
@@ -227,7 +229,7 @@ public record ClientRecipeTracker(String namespace, Map<ResourceLocation, Client
         private final Map<String, JsonArray> recipesByNamespace = new HashMap<>();
 
         public void add(RecipeLink recipe) {
-            ResourceLocation recipeId = recipe.getId();
+            Identifier recipeId = recipe.getId();
             JsonArray array = recipesByNamespace.computeIfAbsent(recipeId.getNamespace(), k -> new JsonArray());
             array.add(createRaw(recipe.isUnified(), recipe.hasDuplicateLink(), recipeId.getPath()));
         }
@@ -238,14 +240,14 @@ public record ClientRecipeTracker(String namespace, Map<ResourceLocation, Client
          *
          * @return The map with the namespace as key and the JSON recipe.
          */
-        public Map<ResourceLocation, JsonObject> compute() {
-            Map<ResourceLocation, JsonObject> result = new HashMap<>();
+        public Map<Identifier, JsonObject> compute() {
+            Map<Identifier, JsonObject> result = new HashMap<>();
             recipesByNamespace.forEach((namespace, recipes) -> {
                 JsonObject json = new JsonObject();
                 json.addProperty("type", ID.toString());
                 json.addProperty(NAMESPACE, namespace);
                 json.add(RECIPES, recipes);
-                result.put(Utils.getRL(namespace), json);
+                result.put(Utils.getIdentifier(namespace), json);
             });
             return result;
         }

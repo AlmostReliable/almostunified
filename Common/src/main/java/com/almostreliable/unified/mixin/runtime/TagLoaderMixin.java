@@ -1,7 +1,7 @@
 package com.almostreliable.unified.mixin.runtime;
 
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -30,12 +30,12 @@ public class TagLoaderMixin {
 
     @Inject(method = "build(Ljava/util/Map;)Ljava/util/Map;", at = @At("RETURN"))
     private <T> void almostunified$onTagUpdate(
-        Map<ResourceLocation, List<TagLoader.EntryWithSource>> map,
-        CallbackInfoReturnable<Map<ResourceLocation, Collection<T>>> cir
+        Map<Identifier, List<TagLoader.EntryWithSource>> map,
+        CallbackInfoReturnable<Map<Identifier, Collection<T>>> cir
     ) {
         if (directory.equals("tags/item")) {
             try {
-                Map<ResourceLocation, Collection<Holder<Item>>> tags = Utils.cast(cir.getReturnValue());
+                Map<Identifier, Collection<Holder<Item>>> tags = Utils.cast(cir.getReturnValue());
                 TagReloadHandler.initItemTags(tags);
                 TagReloadHandler.run();
             } catch (Exception e) {
@@ -44,7 +44,7 @@ public class TagLoaderMixin {
         }
         if (directory.equals("tags/block")) {
             try {
-                Map<ResourceLocation, Collection<Holder<Block>>> tags = Utils.cast(cir.getReturnValue());
+                Map<Identifier, Collection<Holder<Block>>> tags = Utils.cast(cir.getReturnValue());
                 TagReloadHandler.initBlockTags(tags);
                 TagReloadHandler.run();
             } catch (Exception e) {

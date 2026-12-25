@@ -2,7 +2,7 @@ package com.almostreliable.unified.api.unification;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -57,7 +57,7 @@ public interface UnificationLookup {
      * @return the {@link UnificationEntry} for the item id, or null if no {@link UnificationEntry} is found
      */
     @Nullable
-    UnificationEntry<Item> getItemEntry(ResourceLocation item);
+    UnificationEntry<Item> getItemEntry(Identifier item);
 
     /**
      * Returns the {@link UnificationEntry} for the given {@link Item}.
@@ -95,7 +95,7 @@ public interface UnificationLookup {
      * @return the relevant {@link TagKey} for the item id, or null if no relevant {@link TagKey} is found
      */
     @Nullable
-    TagKey<Item> getRelevantItemTag(ResourceLocation item);
+    TagKey<Item> getRelevantItemTag(Identifier item);
 
     /**
      * Returns the relevant {@link TagKey} for the given {@link Item}.
@@ -140,7 +140,7 @@ public interface UnificationLookup {
      * {@link UnificationEntry} is found
      */
     @Nullable
-    UnificationEntry<Item> getVariantItemTarget(ResourceLocation item);
+    UnificationEntry<Item> getVariantItemTarget(Identifier item);
 
     /**
      * Returns the target item {@link UnificationEntry} for the given variant {@link Item}.
@@ -211,7 +211,7 @@ public interface UnificationLookup {
      * {@link UnificationEntry} is found
      */
     @Nullable
-    UnificationEntry<Item> getTagTargetItem(TagKey<Item> tag, Predicate<ResourceLocation> itemFilter);
+    UnificationEntry<Item> getTagTargetItem(TagKey<Item> tag, Predicate<Identifier> itemFilter);
 
     /**
      * Returns the target {@link UnificationEntry} for the given {@link TagKey}.

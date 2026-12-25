@@ -37,8 +37,8 @@ public final class WorldStripper {
 
     public static void stripWorld(ServerPlayer player, ServerLevel level, int radius) {
         BlockPos playerPos = player.blockPosition();
-        BlockPos min = new BlockPos(playerPos.getX() - radius, level.getMinBuildHeight(), playerPos.getZ() - radius);
-        BlockPos max = new BlockPos(playerPos.getX() + radius, level.getMaxBuildHeight(), playerPos.getZ() + radius);
+        BlockPos min = new BlockPos(playerPos.getX() - radius, level.getMinY(), playerPos.getZ() - radius);
+        BlockPos max = new BlockPos(playerPos.getX() + radius, level.getMaxY() + 1, playerPos.getZ() + radius); //+1 because it's one less now (https://docs.neoforged.net/primer/docs/1.21.2/)
 
         @SuppressWarnings("SimplifyStreamApiCallChains")
         var blockIterator = BlockPos.betweenClosedStream(min, max)

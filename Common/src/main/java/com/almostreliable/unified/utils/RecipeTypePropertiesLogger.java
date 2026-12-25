@@ -1,6 +1,6 @@
 package com.almostreliable.unified.utils;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.google.gson.JsonObject;
 
@@ -17,7 +17,7 @@ public class RecipeTypePropertiesLogger {
         return properties.computeIfAbsent(mod, $ -> new ArrayList<>());
     }
 
-    public void log(ResourceLocation recipeType, JsonObject recipe) {
+    public void log(Identifier recipeType, JsonObject recipe) {
         String mod = recipeType.getNamespace();
         recipe.entrySet().forEach(e -> getProperties(mod).add(e.getKey()));
     }

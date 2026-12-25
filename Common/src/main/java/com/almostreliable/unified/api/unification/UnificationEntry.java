@@ -2,8 +2,8 @@ package com.almostreliable.unified.api.unification;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 
 /**
@@ -26,11 +26,11 @@ public interface UnificationEntry<T> {
     /**
      * Returns the id of this entry.
      * <p>
-     * The id is the {@link ResourceLocation} of the entry in the {@link Registry}.
+     * The id is the {@link Identifier} of the entry in the {@link Registry}.
      *
      * @return the id of this entry
      */
-    ResourceLocation id();
+    Identifier id();
 
     /**
      * Returns the raw value of this entry.

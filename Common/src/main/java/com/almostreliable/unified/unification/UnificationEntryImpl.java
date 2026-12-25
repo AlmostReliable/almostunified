@@ -2,8 +2,8 @@ package com.almostreliable.unified.unification;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 
 import com.almostreliable.unified.api.unification.UnificationEntry;
@@ -22,7 +22,7 @@ public class UnificationEntryImpl<T> implements UnificationEntry<T> {
     @Nullable
     private TagKey<T> tag;
 
-    public UnificationEntryImpl(Registry<T> registry, ResourceLocation key) {
+    public UnificationEntryImpl(Registry<T> registry, Identifier key) {
         this.registry = registry;
         this.key = ResourceKey.create(registry.key(), key);
     }
@@ -41,8 +41,8 @@ public class UnificationEntryImpl<T> implements UnificationEntry<T> {
     }
 
     @Override
-    public ResourceLocation id() {
-        return key.location();
+    public Identifier id() {
+        return key.identifier();
     }
 
     @Override
@@ -67,7 +67,7 @@ public class UnificationEntryImpl<T> implements UnificationEntry<T> {
 
     @Override
     public Holder.Reference<T> asHolderOrThrow() {
-        return registry.getHolderOrThrow(key);
+        return registry.getOrThrow(key);
     }
 
     public void bindTag(TagKey<T> tag) {

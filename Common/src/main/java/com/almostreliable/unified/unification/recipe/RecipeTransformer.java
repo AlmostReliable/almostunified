@@ -1,6 +1,6 @@
 package com.almostreliable.unified.unification.recipe;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.AlmostUnifiedCommon;
 import com.almostreliable.unified.api.unification.UnificationLookup;
@@ -66,16 +66,16 @@ public class RecipeTransformer {
      * @param recipes The map of recipes to transform.
      * @return The result of the transformation.
      */
-    public Result transformRecipes(Map<ResourceLocation, JsonElement> recipes) {
+    public Result transformRecipes(Map<Identifier, JsonElement> recipes) {
         Stopwatch transformationTimer = Stopwatch.createStarted();
         AlmostUnifiedCommon.LOGGER.info("Recipe count: {}", recipes.size());
 
         var tracker = AlmostUnifiedCommon.STARTUP_CONFIG.isServerOnly() ? null : new ClientRecipeTracker.RawBuilder();
         Result result = new Result();
-        Map<ResourceLocation, List<RecipeLink>> byType = groupRecipesByType(recipes);
+        Map<Identifier, List<RecipeLink>> byType = groupRecipesByType(recipes);
 
         for (var entry : byType.entrySet()) {
-            ResourceLocation type = entry.getKey();
+            Identifier type = entry.getKey();
             var recipeLinks = entry.getValue();
             if (recipeLinks.isEmpty()) continue;
 
@@ -112,9 +112,9 @@ public class RecipeTransformer {
      * @param tracker     The tracker to add the recipes to. Can be null in a server only environment.
      */
     private void transformRecipes(
-        ResourceLocation type,
+        Identifier type,
         List<RecipeLink> recipeLinks,
-        Map<ResourceLocation, JsonElement> allRecipes,
+        Map<Identifier, JsonElement> allRecipes,
         @Nullable ClientRecipeTracker.RawBuilder tracker
     ) {
         var unified = unifyRecipes(recipeLinks, r -> allRecipes.put(r.getId(), r.getUnified()));
@@ -130,8 +130,8 @@ public class RecipeTransformer {
         if (tracker != null) unified.forEach(tracker::add);
     }
 
-    public Map<ResourceLocation, List<RecipeLink>> groupRecipesByType(Map<ResourceLocation, JsonElement> recipes) {
-        var groupedRecipes = new ConcurrentHashMap<ResourceLocation, List<RecipeLink>>();
+    public Map<Identifier, List<RecipeLink>> groupRecipesByType(Map<Identifier, JsonElement> recipes) {
+        var groupedRecipes = new ConcurrentHashMap<Identifier, List<RecipeLink>>();
 
         int recipeCount = 0;
         for (var entry : recipes.entrySet()) {
@@ -245,11 +245,11 @@ public class RecipeTransformer {
 
     public static class Result {
 
-        private final Multimap<ResourceLocation, RecipeLink> allRecipesByType = HashMultimap.create();
-        private final Multimap<ResourceLocation, RecipeLink> unifiedRecipesByType = HashMultimap.create();
-        private final Multimap<ResourceLocation, RecipeLink.DuplicateLink> duplicatesByType = HashMultimap.create();
+        private final Multimap<Identifier, RecipeLink> allRecipesByType = HashMultimap.create();
+        private final Multimap<Identifier, RecipeLink> unifiedRecipesByType = HashMultimap.create();
+        private final Multimap<Identifier, RecipeLink.DuplicateLink> duplicatesByType = HashMultimap.create();
         @Nullable
-        private Set<ResourceLocation> unifiedRecipeIds;
+        private Set<Identifier> unifiedRecipeIds;
 
         private void add(RecipeLink link) {
             if (allRecipesByType.containsEntry(link.getType(), link)) {
@@ -269,11 +269,11 @@ public class RecipeTransformer {
             links.forEach(this::add);
         }
 
-        public Collection<RecipeLink> getRecipesByType(ResourceLocation type) {
+        public Collection<RecipeLink> getRecipesByType(Identifier type) {
             return Collections.unmodifiableCollection(allRecipesByType.get(type));
         }
 
-        public Collection<ResourceLocation> getUnifiedRecipes() {
+        public Collection<Identifier> getUnifiedRecipes() {
             if (unifiedRecipeIds == null) {
                 unifiedRecipeIds = unifiedRecipesByType
                     .values()
@@ -285,11 +285,11 @@ public class RecipeTransformer {
             return unifiedRecipeIds;
         }
 
-        public Collection<RecipeLink> getUnifiedRecipesByType(ResourceLocation type) {
+        public Collection<RecipeLink> getUnifiedRecipesByType(Identifier type) {
             return Collections.unmodifiableCollection(unifiedRecipesByType.get(type));
         }
 
-        public Collection<RecipeLink.DuplicateLink> getDuplicateRecipesByType(ResourceLocation type) {
+        public Collection<RecipeLink.DuplicateLink> getDuplicateRecipesByType(Identifier type) {
             return Collections.unmodifiableCollection(duplicatesByType.get(type));
         }
 
@@ -305,7 +305,7 @@ public class RecipeTransformer {
             return duplicatesByType.values().stream().mapToInt(l -> l.getRecipes().size()).sum();
         }
 
-        public Set<ResourceLocation> getUnifiedRecipeTypes() {
+        public Set<Identifier> getUnifiedRecipeTypes() {
             return unifiedRecipesByType.keySet();
         }
     }

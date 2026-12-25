@@ -1,6 +1,6 @@
 package com.almostreliable.unified.api.unification.bundled;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.api.constant.RecipeConstants;
 import com.almostreliable.unified.api.unification.recipe.RecipeData;
@@ -28,7 +28,7 @@ import com.google.gson.JsonObject;
 public final class ShapedRecipeUnifier implements RecipeUnifier {
 
     public static final RecipeUnifier INSTANCE = new ShapedRecipeUnifier();
-    public static final ResourceLocation SHAPED_TYPE = ResourceLocation.withDefaultNamespace("crafting_shaped");
+    public static final Identifier SHAPED_TYPE = Identifier.withDefaultNamespace("crafting_shaped");
     public static final String KEY_PROPERTY = "key";
     public static final String PATTERN_PROPERTY = "pattern";
 

@@ -2,8 +2,7 @@ package com.almostreliable.unified.utils;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 
 import com.almostreliable.unified.api.unification.UnificationEntry;
@@ -29,21 +28,21 @@ import java.util.Set;
 public class VanillaTagWrapper<T> {
 
     private final Registry<T> registry;
-    private final Map<ResourceLocation, Collection<Holder<T>>> vanillaTags;
+    private final Map<Identifier, Collection<Holder<T>>> vanillaTags;
     @Nullable
-    private Map<Holder<T>, Set<ResourceLocation>> holdersToTags;
-    private final Set<ResourceLocation> modifiedTags = new HashSet<>();
+    private Map<Holder<T>, Set<Identifier>> holdersToTags;
+    private final Set<Identifier> modifiedTags = new HashSet<>();
 
-    public static <T> VanillaTagWrapper<T> of(Registry<T> registry, Map<ResourceLocation, Collection<Holder<T>>> vanillaTags) {
+    public static <T> VanillaTagWrapper<T> of(Registry<T> registry, Map<Identifier, Collection<Holder<T>>> vanillaTags) {
         return new VanillaTagWrapper<>(registry, vanillaTags);
     }
 
-    public VanillaTagWrapper(Registry<T> registry, Map<ResourceLocation, Collection<Holder<T>>> vanillaTags) {
+    public VanillaTagWrapper(Registry<T> registry, Map<Identifier, Collection<Holder<T>>> vanillaTags) {
         this.registry = registry;
         this.vanillaTags = vanillaTags;
     }
 
-    public void add(ResourceLocation tag, Holder<T> holder) {
+    public void add(Identifier tag, Holder<T> holder) {
         if (modifiedTags.contains(tag)) {
             vanillaTags.get(tag).add(holder);
             return;
@@ -64,20 +63,19 @@ public class VanillaTagWrapper<T> {
         return Collections.unmodifiableCollection(vanillaTags.getOrDefault(tag.location(), Collections.emptyList()));
     }
 
-    public Collection<Holder<T>> get(ResourceLocation tag) {
+    public Collection<Holder<T>> get(Identifier tag) {
         return Collections.unmodifiableCollection(vanillaTags.getOrDefault(tag, Collections.emptyList()));
     }
 
-    public Set<ResourceLocation> getTags(ResourceLocation entryId) {
-        var key = ResourceKey.create(registry.key(), entryId);
-        return registry.getHolder(key).map(this::getTags).orElse(Set.of());
+    public Set<Identifier> getTags(Identifier entryId) {
+        return registry.get(entryId).map(this::getTags).orElse(Set.of());
     }
 
-    public Set<ResourceLocation> getTags(UnificationEntry<T> entry) {
+    public Set<Identifier> getTags(UnificationEntry<T> entry) {
         return getTags(entry.asHolderOrThrow());
     }
 
-    public Set<ResourceLocation> getTags(Holder<T> holder) {
+    public Set<Identifier> getTags(Holder<T> holder) {
         if (holdersToTags == null) {
             holdersToTags = createInvertMap();
         }
@@ -85,8 +83,8 @@ public class VanillaTagWrapper<T> {
         return holdersToTags.getOrDefault(holder, Set.of());
     }
 
-    private Map<Holder<T>, Set<ResourceLocation>> createInvertMap() {
-        Map<Holder<T>, Set<ResourceLocation>> map = new HashMap<>();
+    private Map<Holder<T>, Set<Identifier>> createInvertMap() {
+        Map<Holder<T>, Set<Identifier>> map = new HashMap<>();
 
         for (var entry : vanillaTags.entrySet()) {
             for (Holder<T> holder : entry.getValue()) {
@@ -99,7 +97,7 @@ public class VanillaTagWrapper<T> {
     }
 
     public void seal() {
-        for (ResourceLocation modifiedTag : modifiedTags) {
+        for (Identifier modifiedTag : modifiedTags) {
             Collection<Holder<T>> holders = vanillaTags.get(modifiedTag);
             if (holders != null) {
                 vanillaTags.put(modifiedTag, List.copyOf(holders));
