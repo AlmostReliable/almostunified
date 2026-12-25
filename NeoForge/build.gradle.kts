@@ -12,7 +12,7 @@ val common by configurations
 val shadowCommon by configurations
 
 plugins {
-    id("com.github.johnrengelman.shadow") version "8.1.1"
+    id("com.gradleup.shadow")
 }
 
 architectury {

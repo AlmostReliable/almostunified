@@ -26,7 +26,7 @@ val githubUser: String by project
 plugins {
     id("architectury-plugin") version "3.4.+"
     id("dev.architectury.loom") version "1.17.+" apply false
-    id("com.github.johnrengelman.shadow") version "8.1.1" apply false
+    id("com.gradleup.shadow") version "9.6.1" apply false
     java
     `maven-publish`
 }
@@ -65,6 +65,7 @@ subprojects {
     apply(plugin = "architectury-plugin")
     apply(plugin = "dev.architectury.loom")
     apply(plugin = "maven-publish")
+    apply(plugin = "com.gradleup.shadow")
 
     base {
         archivesName.set("$modId-${project.name.lowercase()}")
@@ -230,6 +231,7 @@ subprojects {
                 server()
                 source(sourceSets.test.get())
                 property("fabric-api.gametest", "true")
+                property("neoforge.enableGameTest", "true")
                 property("neoforge.gameTestServer", "true")
                 property("neoforge.enabledGameTestNamespaces", "testmod")
                 property("$modId.gametest.testPackages", "testmod.*")

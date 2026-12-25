@@ -1,6 +1,6 @@
 package testmod.tests;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
 
 import com.almostreliable.unified.api.unification.ModPriorities;
@@ -20,7 +20,7 @@ import static testmod.TestUtils.*;
 
 public class UnifyTests {
 
-    private static final ResourceLocation TEST_ID = ResourceLocation.fromNamespaceAndPath("testmod", "test_recipe");
+    private static final Identifier TEST_ID = Identifier.fromNamespaceAndPath("testmod", "test_recipe");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static final ModPriorities MOD_PRIORITIES = new ModPrioritiesImpl(

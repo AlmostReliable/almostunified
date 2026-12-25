@@ -3,5 +3,7 @@
   "dump_overview": true,
   "dump_recipes": false,
   "dump_tags": true,
-  "dump_unification": true
+  "dump_unification": true,
+  "log_invalid_tags": false,
+  "cache_recipe_conditions": true
 }

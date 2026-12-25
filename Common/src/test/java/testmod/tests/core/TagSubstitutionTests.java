@@ -2,7 +2,7 @@ package testmod.tests.core;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -28,10 +28,10 @@ public class TagSubstitutionTests {
      */
     @SimpleGameTest
     public void checkSilverSubstitutions() {
-        ResourceLocation silverOreId = ResourceLocation.parse("mod_c:silver_ore");
-        Item item = BuiltInRegistries.ITEM.get(silverOreId);
+        Identifier silverOreId = Identifier.parse("mod_c:silver_ore");
+        Item item = BuiltInRegistries.ITEM.getValue(silverOreId);
         Set<TagKey<Item>> itemTags = item.builtInRegistryHolder().tags().collect(Collectors.toSet());
-        TagKey<Item> silverTag = TagKey.create(Registries.ITEM, ResourceLocation.parse("c:ores/silver"));
+        TagKey<Item> silverTag = TagKey.create(Registries.ITEM, Identifier.parse("c:ores/silver"));
         assertTrue(itemTags.contains(silverTag));
 
         UnificationLookup unificationLookup = AlmostUnified.INSTANCE.getRuntimeOrThrow().getUnificationLookup();

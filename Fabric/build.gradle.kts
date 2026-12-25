@@ -12,7 +12,7 @@ val common by configurations
 val shadowCommon by configurations
 
 plugins {
-    id("com.github.johnrengelman.shadow") version "8.1.1"
+    id("com.gradleup.shadow")
 }
 
 architectury {
@@ -24,6 +24,13 @@ loom {
     if (project.findProperty("enableAccessWidener") == "true") { // optional property for `gradle.properties`
         accessWidenerPath.set(project(":Common").loom.accessWidenerPath)
         println("Access widener enabled for project ${project.name}. Access widener path: ${loom.accessWidenerPath.get()}")
+    }
+
+    mods {
+        create("testmod") {
+            sourceSet(sourceSets.test.get())
+            sourceSet(project(":Common").sourceSets.test.get())
+        }
     }
 }
 

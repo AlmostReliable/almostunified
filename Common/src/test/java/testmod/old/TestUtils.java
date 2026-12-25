@@ -2,8 +2,8 @@ package testmod.old;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -41,7 +41,7 @@ public final class TestUtils {
     public static JsonCompare.CompareSettings getDefaultShapedCompareSettings() {
         return Defaults
             .getDefaultDuplicateOverrides(AlmostUnifiedPlatform.Platform.NEO_FORGE)
-            .get(ResourceLocation.withDefaultNamespace("crafting_shaped"));
+            .get(Identifier.withDefaultNamespace("crafting_shaped"));
     }
 
     public static final ResourceKey<Registry<Item>> FAKE_ITEM_REGISTRY = FakeResourceKeyRegistry.create("item");
@@ -63,27 +63,27 @@ public final class TestUtils {
      * @return a TagKey for the given name
      */
     public static TagKey<Item> tag(String name) {
-        return TagKey.create(Registries.ITEM, ResourceLocation.parse(name));
+        return TagKey.create(Registries.ITEM, Identifier.parse(name));
     }
 
-    public static ResourceLocation mod1RL(String name) {
-        return ResourceLocation.fromNamespaceAndPath(TEST_MOD_1, name);
+    public static Identifier mod1RL(String name) {
+        return Identifier.fromNamespaceAndPath(TEST_MOD_1, name);
     }
 
-    public static ResourceLocation mod2RL(String name) {
-        return ResourceLocation.fromNamespaceAndPath(TEST_MOD_2, name);
+    public static Identifier mod2RL(String name) {
+        return Identifier.fromNamespaceAndPath(TEST_MOD_2, name);
     }
 
-    public static ResourceLocation mod3RL(String name) {
-        return ResourceLocation.fromNamespaceAndPath(TEST_MOD_3, name);
+    public static Identifier mod3RL(String name) {
+        return Identifier.fromNamespaceAndPath(TEST_MOD_3, name);
     }
 
-    public static ResourceLocation mod4RL(String name) {
-        return ResourceLocation.fromNamespaceAndPath(TEST_MOD_4, name);
+    public static Identifier mod4RL(String name) {
+        return Identifier.fromNamespaceAndPath(TEST_MOD_4, name);
     }
 
-    public static ResourceLocation mod5RL(String name) {
-        return ResourceLocation.fromNamespaceAndPath(TEST_MOD_5, name);
+    public static Identifier mod5RL(String name) {
+        return Identifier.fromNamespaceAndPath(TEST_MOD_5, name);
     }
 
     //    public static RecipeTransformer basicTransformer(Consumer<RecipeHandlerFactory> consumer) {
