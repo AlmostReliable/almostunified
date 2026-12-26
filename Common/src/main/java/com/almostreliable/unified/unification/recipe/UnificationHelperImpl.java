@@ -21,10 +21,23 @@ import com.google.gson.JsonPrimitive;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+
 public record UnificationHelperImpl(
     CustomIngredientUnifierRegistry ingredientUnifierRegistry,
     UnificationLookup getUnificationLookup
 ) implements UnificationHelper {
+
+    // An array in these keys is a list of separate ingredients, while any other array is a choice of different
+    // items for the same slot, and that can't contain #tag entries.
+    private static final Set<String> INGREDIENT_LIST_KEYS = Set.of(
+        RecipeConstants.INPUTS,
+        RecipeConstants.INGREDIENTS,
+        RecipeConstants.INPUT_ITEMS,
+        "children"
+    );
 
     @Nullable
     @Override
@@ -41,7 +54,7 @@ public record UnificationHelperImpl(
             JsonElement jsonElement = recipe.getProperty(key);
             if (jsonElement == null) continue;
 
-            changed |= unifyInputElement(jsonElement);
+            changed |= unifyInputChild(key, jsonElement, r -> recipe.setProperty(key, r));
         }
 
         return changed;
@@ -60,8 +73,9 @@ public record UnificationHelperImpl(
     public boolean unifyInputArray(JsonArray jsonArray, String... keys) {
         boolean changed = false;
 
-        for (JsonElement jsonElement : jsonArray) {
-            changed |= unifyInputElement(jsonElement, keys);
+        for (int i = 0; i < jsonArray.size(); i++) {
+            int index = i;
+            changed |= unifyInputChild("", jsonArray.get(i), r -> jsonArray.set(index, r), keys);
         }
 
         return changed;
@@ -78,13 +92,59 @@ public record UnificationHelperImpl(
             var jsonElement = jsonObject.get(key);
             if (jsonElement == null) continue;
 
-            changed |= unifyInputElement(jsonElement);
+            changed |= unifyInputChild(key, jsonElement, r -> jsonObject.add(key, r));
         }
 
         changed |= unifyInputTag(jsonObject);
         changed |= unifyInputItem(jsonObject);
 
         return changed;
+    }
+
+    /**
+     * The setter is needed because Strings can't be modified, so the method needs a way to change them if the element is a String.
+     * If the element is a String, it's replaced by whatever getInputReplacement returns (if it's not null)-
+     * If it's a list of Strings which is not a list keu, replace the whole list only if every String gives the same result.
+     * Otherwise, use unifyInputElement to look inside arrays and objects.
+     */
+    private boolean unifyInputChild(String key, JsonElement element, Consumer<JsonElement> setter, String... keys) {
+        JsonPrimitive replacement;
+
+        if (element instanceof JsonPrimitive primitive && primitive.isString()) {
+            replacement = getInputReplacement(primitive.getAsString());
+
+        } else if (element instanceof JsonArray array && !INGREDIENT_LIST_KEYS.contains(key) &&
+            !array.isEmpty() && array.asList().stream().allMatch(e -> e instanceof JsonPrimitive p && !p.getAsString().startsWith("#"))) {
+            List<JsonPrimitive> replacements = array.asList().stream().map(e -> getInputReplacement(e.getAsString())).distinct().toList();
+            replacement = replacements.size() == 1 ? replacements.getFirst() : null;
+
+        } else {
+            return unifyInputElement(element, keys);
+        }
+
+        if (replacement == null) return false;
+        setter.accept(replacement);
+        return true;
+    }
+
+    /**
+     * Returns the new value if it's configured or null if not.
+     */
+    private @Nullable JsonPrimitive getInputReplacement(String value) {
+        if (value.startsWith("#")) {
+            Identifier id = Identifier.tryParse(value.substring(1));
+            if (id == null) return null;
+
+            TagKey<Item> tag = TagKey.create(Registries.ITEM, id);
+            TagKey<Item> substitute = AlmostUnified.INSTANCE.getRuntimeOrThrow().getTagSubstitutions().getSubstituteTag(tag);
+            return substitute == null ? null : new JsonPrimitive("#" + substitute.location());
+        }
+
+        Identifier item = Identifier.tryParse(value);
+        if (item == null) return null;
+
+        TagKey<Item> tag = getUnificationLookup.getRelevantItemTag(item);
+        return tag == null ? null : new JsonPrimitive("#" + tag.location());
     }
 
     @Override

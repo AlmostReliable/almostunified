@@ -37,9 +37,8 @@ public final class ShapedRecipeUnifier implements RecipeUnifier {
         GenericRecipeUnifier.INSTANCE.unify(helper, recipe);
 
         if (recipe.getProperty(KEY_PROPERTY) instanceof JsonObject json) {
-            for (var e : json.entrySet()) {
-                helper.unifyInputElement(e.getValue());
-            }
+            // The parent object is passed so that string ingredients can be replaced
+            helper.unifyInputObject(json, json.keySet().toArray(String[]::new));
         }
     }
 
