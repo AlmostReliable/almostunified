@@ -6,12 +6,13 @@ val enableRuntimeRecipeViewer: String by project
 val jeiVersion: String by project
 val reiVersion: String by project
 val emiVersion: String by project
+val emiMcVersion: String by project
 
 val common by configurations
 val shadowCommon by configurations
 
 plugins {
-    id("com.github.johnrengelman.shadow") version "8.1.1"
+    id("com.gradleup.shadow")
 }
 
 architectury {
@@ -23,6 +24,13 @@ loom {
     if (project.findProperty("enableAccessWidener") == "true") { // optional property for `gradle.properties`
         accessWidenerPath.set(project(":Common").loom.accessWidenerPath)
         println("Access widener enabled for project ${project.name}. Access widener path: ${loom.accessWidenerPath.get()}")
+    }
+
+    mods {
+        create("testmod") {
+            sourceSet(sourceSets.test.get())
+            sourceSet(project(":Common").sourceSets.test.get())
+        }
     }
 }
 
@@ -39,7 +47,8 @@ dependencies {
     // compile time
     modCompileOnly("mezz.jei:jei-$minecraftVersion-fabric-api:$jeiVersion") // required for common jei plugin
     modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:$reiVersion") // required for common rei plugin
-    modCompileOnly("dev.emi:emi-fabric:$emiVersion+$minecraftVersion:api") // required for common emi plugin
+    // TODO: Change back to minecraftVersion when EMI 1.21.11 releases
+    modCompileOnly("dev.emi:emi-fabric:$emiVersion+$emiMcVersion:api") // required for common emi plugin
 
     // runtime
     if (enableRuntimeRecipeViewer == "true") {
@@ -47,7 +56,8 @@ dependencies {
             when (fabricRecipeViewer) {
                 "jei" -> "mezz.jei:jei-$minecraftVersion-fabric:$jeiVersion"
                 "rei" -> "me.shedaniel:RoughlyEnoughItems-fabric:$reiVersion"
-                "emi" -> "dev.emi:emi-fabric:$emiVersion+$minecraftVersion"
+                // TODO: Change back to minecraftVersion when EMI 1.21.11 releases
+                "emi" -> "dev.emi:emi-fabric:$emiVersion+$emiMcVersion"
                 else -> throw GradleException("Invalid fabricRecipeViewer value: $fabricRecipeViewer")
             }
         )

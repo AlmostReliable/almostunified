@@ -2,7 +2,7 @@ package testmod.tests;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class LootUnificationTests {
 
     private Block getBlock(String name) {
-        return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(name)).orElseThrow();
+        return BuiltInRegistries.BLOCK.getOptional(Identifier.parse(name)).orElseThrow();
     }
 
     /**

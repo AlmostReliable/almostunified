@@ -12,10 +12,9 @@ import com.google.auto.service.AutoService;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.fml.loading.FMLPaths;
-import net.neoforged.fml.loading.LoadingModList;
-import net.neoforged.fml.loading.moddiscovery.ModInfo;
 
 import java.nio.file.Path;
 
@@ -30,14 +29,14 @@ public class AlmostUnifiedPlatformNeoForge implements AlmostUnifiedPlatform {
     @Override
     public boolean isModLoaded(String modId) {
         if (ModList.get() == null) {
-            return LoadingModList.get().getMods().stream().map(ModInfo::getModId).anyMatch(modId::equals);
+            return FMLLoader.getCurrent().getLoadingModList().getModFileById(modId) != null;
         }
         return ModList.get().isLoaded(modId);
     }
 
     @Override
     public boolean isClient() {
-        return FMLLoader.getDist() == Dist.CLIENT;
+        return FMLEnvironment.getDist() == Dist.CLIENT;
     }
 
     @Override

@@ -1,6 +1,6 @@
 package com.almostreliable.unified.config;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.almostreliable.unified.AlmostUnifiedPlatform;
 import com.almostreliable.unified.unification.recipe.RecipeLink;
@@ -22,17 +22,17 @@ public final class DuplicateConfig extends Config {
     public static final DuplicateSerializer SERIALIZER = new DuplicateSerializer();
 
     private final JsonCompare.CompareSettings defaultRules;
-    private final LinkedHashMap<ResourceLocation, JsonCompare.CompareSettings> overrideRules;
+    private final LinkedHashMap<Identifier, JsonCompare.CompareSettings> overrideRules;
     private final Set<Pattern> ignoreRecipeTypes;
     private final Set<Pattern> ignoreRecipeIds;
     private final boolean compareAll;
 
-    private final Map<ResourceLocation, Boolean> ignoredRecipeTypesCache = new HashMap<>();
-    private final Map<ResourceLocation, Boolean> ignoredRecipeIdsCache = new HashMap<>();
+    private final Map<Identifier, Boolean> ignoredRecipeTypesCache = new HashMap<>();
+    private final Map<Identifier, Boolean> ignoredRecipeIdsCache = new HashMap<>();
 
     private DuplicateConfig(
         JsonCompare.CompareSettings defaultRules,
-        LinkedHashMap<ResourceLocation, JsonCompare.CompareSettings> overrideRules,
+        LinkedHashMap<Identifier, JsonCompare.CompareSettings> overrideRules,
         Set<Pattern> ignoreRecipeTypes,
         Set<Pattern> ignoreRecipeIds,
         boolean compareAll
@@ -45,7 +45,7 @@ public final class DuplicateConfig extends Config {
         this.compareAll = compareAll;
     }
 
-    public boolean isRecipeTypeIgnored(ResourceLocation type) {
+    public boolean isRecipeTypeIgnored(Identifier type) {
         if (ignoreRecipeTypes.isEmpty()) return false;
 
         Boolean ignored = ignoredRecipeTypesCache.get(type);
@@ -61,7 +61,7 @@ public final class DuplicateConfig extends Config {
     public boolean isRecipeIdIgnored(RecipeLink recipe) {
         if (ignoreRecipeIds.isEmpty()) return false;
 
-        ResourceLocation id = recipe.getId();
+        Identifier id = recipe.getId();
         Boolean ignored = ignoredRecipeIdsCache.get(id);
 
         if (ignored == null) {
@@ -72,7 +72,7 @@ public final class DuplicateConfig extends Config {
         return ignored;
     }
 
-    public JsonCompare.CompareSettings getCompareSettings(ResourceLocation type) {
+    public JsonCompare.CompareSettings getCompareSettings(Identifier type) {
         return overrideRules.getOrDefault(type, defaultRules);
     }
 
@@ -115,7 +115,7 @@ public final class DuplicateConfig extends Config {
                     DEFAULT_DUPLICATE_RULES)),
                 Defaults.getDefaultDuplicateRules(platform)
             );
-            LinkedHashMap<ResourceLocation, JsonCompare.CompareSettings> overrideRules = safeGet(
+            LinkedHashMap<Identifier, JsonCompare.CompareSettings> overrideRules = safeGet(
                 () -> getOverrideRules(
                     json), Defaults.getDefaultDuplicateOverrides(platform)
             );
@@ -132,13 +132,13 @@ public final class DuplicateConfig extends Config {
 
         // Extracted as method because `safeGet` couldn't cast the type... Seems to be an old SDK bug :-)
         // https://bugs.openjdk.org/browse/JDK-8324860
-        private LinkedHashMap<ResourceLocation, JsonCompare.CompareSettings> getOverrideRules(JsonObject json) {
+        private LinkedHashMap<Identifier, JsonCompare.CompareSettings> getOverrideRules(JsonObject json) {
             return json
                 .getAsJsonObject(OVERRIDE_DUPLICATE_RULES)
                 .entrySet()
                 .stream()
                 .collect(Collectors.toMap(
-                    entry -> ResourceLocation.parse(entry.getKey()),
+                    entry -> Identifier.parse(entry.getKey()),
                     entry -> createCompareSet(entry.getValue().getAsJsonObject()),
                     (a, b) -> b,
                     LinkedHashMap::new

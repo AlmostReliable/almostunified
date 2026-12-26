@@ -1,7 +1,7 @@
 package com.almostreliable.unified.config;
 
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
 import com.almostreliable.unified.AlmostUnifiedPlatform;
 import com.almostreliable.unified.utils.JsonCompare;
@@ -122,13 +122,13 @@ public final class Defaults {
         return result;
     }
 
-    public static LinkedHashMap<ResourceLocation, JsonCompare.CompareSettings> getDefaultDuplicateOverrides(AlmostUnifiedPlatform.Platform platform) {
+    public static LinkedHashMap<Identifier, JsonCompare.CompareSettings> getDefaultDuplicateOverrides(AlmostUnifiedPlatform.Platform platform) {
         JsonCompare.CompareSettings result = getDefaultCompareSettings(platform);
         result.ignoreField("pattern");
         result.ignoreField("key");
 
-        LinkedHashMap<ResourceLocation, JsonCompare.CompareSettings> resultMap = new LinkedHashMap<>();
-        resultMap.put(ResourceLocation.withDefaultNamespace("crafting_shaped"), result);
+        LinkedHashMap<Identifier, JsonCompare.CompareSettings> resultMap = new LinkedHashMap<>();
+        resultMap.put(Identifier.withDefaultNamespace("crafting_shaped"), result);
         return resultMap;
     }
 

@@ -86,13 +86,13 @@ public final class JsonCompare {
         return first;
     }
 
-    private static Map<Character, JsonObject> createShapedKeyMap(JsonObject json) {
+    private static Map<Character, JsonElement> createShapedKeyMap(JsonObject json) {
         JsonObject keys = JsonUtils.objectOrSelf(json.get("key"));
-        Map<Character, JsonObject> keyMap = new HashMap<>();
+        Map<Character, JsonElement> keyMap = new HashMap<>();
         for (Map.Entry<String, JsonElement> patterKey : keys.entrySet()) {
             char c = patterKey.getKey().charAt(0);
             if (c == ' ') continue;
-            keyMap.put(c, JsonUtils.objectOrSelf(patterKey.getValue()));
+            keyMap.put(c, patterKey.getValue());
         }
         return keyMap;
     }

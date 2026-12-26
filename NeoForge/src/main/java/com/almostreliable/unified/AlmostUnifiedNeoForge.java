@@ -8,6 +8,7 @@ import com.almostreliable.unified.api.constant.ModConstants;
 import com.almostreliable.unified.api.plugin.AlmostUnifiedNeoPlugin;
 import com.almostreliable.unified.api.plugin.AlmostUnifiedPlugin;
 import com.almostreliable.unified.compat.PluginManager;
+import com.almostreliable.unified.compat.viewer.CRTLookup;
 import com.almostreliable.unified.compat.viewer.ClientRecipeTracker;
 import com.almostreliable.unified.core.AlmostUnifiedCommands;
 import com.almostreliable.unified.core.RecipeLoadCondition;
@@ -19,7 +20,10 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -42,13 +46,24 @@ public class AlmostUnifiedNeoForge {
         eventBus.addListener(this::onCommonSetup);
         NeoForge.EVENT_BUS.addListener(this::onCommandsRegister);
         NeoForge.EVENT_BUS.addListener(WorldStripper::onServerTick);
+
+        // Runs on the server (even singleplayer): sends the recipes to the client
+        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> {
+            if (!AlmostUnifiedCommon.STARTUP_CONFIG.isServerOnly()) {
+                event.sendRecipes(ClientRecipeTracker.TYPE);
+            }
+        });
+
+        // Runs on the client: syncs the recipes
+        NeoForge.EVENT_BUS.addListener((RecipesReceivedEvent event) -> CRTLookup.update(event.getRecipeMap().byType(ClientRecipeTracker.TYPE)));
+        NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> CRTLookup.clear());
     }
 
     private void onRegisterEvent(RegisterEvent event) {
         if (event.getRegistryKey() == NeoForgeRegistries.Keys.BIOME_MODIFIER_SERIALIZERS) {
             Registry.register(
                 NeoForgeRegistries.BIOME_MODIFIER_SERIALIZERS,
-                Utils.getRL("worldgen_unification"),
+                Utils.getIdentifier("worldgen_unification"),
                 WorldGenBiomeModifier.CODEC
             );
         }

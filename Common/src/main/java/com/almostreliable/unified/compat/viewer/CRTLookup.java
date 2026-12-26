@@ -1,31 +1,35 @@
 package com.almostreliable.unified.compat.viewer;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.RecipeHolder;
-
-import com.almostreliable.unified.utils.Utils;
 
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public final class CRTLookup {
+    // Minecraft made a weird decision and since 1.21.2 recipes are no longer synced with the client,
+    // so they have to be manually synced (https://neoforged.net/news/21.2release/)
+    private static final Map<String, ClientRecipeTracker> TRACKERS = new HashMap<>();
 
     private CRTLookup() {}
 
     @Nullable
-    public static ClientRecipeTracker.ClientRecipeLink getLink(ResourceLocation recipeId) {
-        ResourceLocation link = Utils.getRL(recipeId.getNamespace());
-        if (Minecraft.getInstance().level == null) {
-            return null;
-        }
+    public static ClientRecipeTracker.ClientRecipeLink getLink(Identifier recipeId) {
+        ClientRecipeTracker tracker = TRACKERS.get(recipeId.getNamespace());
+        return tracker == null ? null : tracker.getLink(recipeId);
+    }
 
-        return Minecraft.getInstance().level
-            .getRecipeManager()
-            .byKey(link)
-            .map(RecipeHolder::value)
-            .filter(ClientRecipeTracker.class::isInstance)
-            .map(ClientRecipeTracker.class::cast)
-            .map(tracker -> tracker.getLink(recipeId))
-            .orElse(null);
+    public static void update(Iterable<RecipeHolder<ClientRecipeTracker>> holders) {
+        TRACKERS.clear();
+        for (var holder : holders) {
+            ClientRecipeTracker tracker = holder.value();
+            TRACKERS.put(tracker.namespace(), tracker);
+        }
+    }
+
+    public static void clear() {
+        TRACKERS.clear();
     }
 }

@@ -2,7 +2,7 @@ package com.almostreliable.unified.unification.loot;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 import com.almostreliable.unified.AlmostUnifiedCommon;
@@ -33,7 +33,7 @@ public final class LootUnification {
 
             lootTableRegistry
                 .listElements()
-                .forEach(holder -> unifyLoot(holder.value(), holder.key().location(), handlers));
+                .forEach(holder -> unifyLoot(holder.value(), holder.key().identifier(), handlers));
         } catch (Exception e) {
             AlmostUnifiedCommon.LOGGER.error("Failed to unify loot", e);
         }
@@ -41,7 +41,7 @@ public final class LootUnification {
 
     public static void unifyLoot(
         LootTable lootTable,
-        ResourceLocation tableId,
+        Identifier tableId,
         Collection<? extends UnificationSettings> unificationSettings
     ) {
         LootUnificationHandler lootUnificationHandler = LootUnificationHandler.cast(lootTable);

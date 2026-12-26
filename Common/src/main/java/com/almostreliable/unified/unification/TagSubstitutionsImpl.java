@@ -1,7 +1,7 @@
 package com.almostreliable.unified.unification;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -52,7 +52,7 @@ public final class TagSubstitutionsImpl implements TagSubstitutions {
     public static TagSubstitutionsImpl create(
         Predicate<TagKey<Item>> validTagFilter,
         Predicate<TagKey<Item>> unifyTagFilter,
-        Map<ResourceLocation, Set<ResourceLocation>> configuredSubstitutes
+        Map<Identifier, Set<Identifier>> configuredSubstitutes
     ) {
         ImmutableMap.Builder<TagKey<Item>, TagKey<Item>> refsToSubsBuilder = ImmutableMap.builder();
         ImmutableMultimap.Builder<TagKey<Item>, TagKey<Item>> subsToRefsBuilder = ImmutableMultimap.builder();
@@ -60,7 +60,7 @@ public final class TagSubstitutionsImpl implements TagSubstitutions {
         Set<TagKey<Item>> unifyReplacedTags = new HashSet<>();
 
         configuredSubstitutes.forEach((rawSubstituteTag, rawReplacedTags) -> {
-            for (ResourceLocation rawReplacedTag : rawReplacedTags) {
+            for (Identifier rawReplacedTag : rawReplacedTags) {
                 var substituteTag = TagKey.create(Registries.ITEM, rawSubstituteTag);
                 var replacedTag = TagKey.create(Registries.ITEM, rawReplacedTag);
 
@@ -114,7 +114,7 @@ public final class TagSubstitutionsImpl implements TagSubstitutions {
      * @param itemTags the item tags to apply the substitutions to
      */
     public void apply(VanillaTagWrapper<Item> itemTags) {
-        Multimap<ResourceLocation, ResourceLocation> changedTags = HashMultimap.create();
+        Multimap<Identifier, Identifier> changedTags = HashMultimap.create();
 
         substituteToReplaced.asMap().forEach((substituteTag, replacedTags) -> {
             for (var replacedTag : replacedTags) {
@@ -123,7 +123,7 @@ public final class TagSubstitutionsImpl implements TagSubstitutions {
                     itemTags.add(substituteTag.location(), replacedTagHolder);
                     replacedTagHolder
                         .unwrapKey()
-                        .ifPresent(key -> changedTags.put(substituteTag.location(), key.location()));
+                        .ifPresent(key -> changedTags.put(substituteTag.location(), key.identifier()));
                 }
             }
         });

@@ -1,23 +1,29 @@
 package testmod.gametest_core;
 
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.gametest.framework.StructureUtils;
-import net.minecraft.gametest.framework.TestFunction;
+import net.minecraft.gametest.framework.GameTestInstance;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Rotation;
 
 import testmod.gametest_core.mixin.GameTestHelperAccessor;
-import testmod.gametest_core.mixin.GameTestRegistryAccessor;
 
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -29,10 +35,12 @@ public class GameTestLoader {
     @Nullable
     private static List<Pattern> ENABLED_MODS;
 
+    private static final List<Test> TESTS = new ArrayList<>();
+
     private GameTestLoader() {}
 
     public static void registerProviders(Class<?>... providerClasses) {
-        for (var providerClass : providerClasses) {
+        for (Class<?> providerClass : providerClasses) {
             if (!isAllowedModIdToRun(providerClass)) continue;
 
             Object instance;
@@ -44,72 +52,53 @@ public class GameTestLoader {
             }
 
             for (Method method : providerClass.getDeclaredMethods()) {
-                GameTest gametest = method.getAnnotation(GameTest.class);
-                SimpleGameTest simpleGametest = method.getAnnotation(SimpleGameTest.class);
-                if (gametest != null && simpleGametest != null) {
-                    throw new IllegalArgumentException(
-                        "Cannot have both @GameTest and @SimpleGameTest on the same method");
-                }
+                SimpleGameTest gametest = method.getAnnotation(SimpleGameTest.class);
+                if (gametest == null) continue;
 
-                if (gametest != null) {
-                    register(method, gametest, TestMethodConsumer.of(instance, method)::accept);
-                }
+                String template = gametest.template().isEmpty()
+                    ? "testmod:empty_test_structure"
+                    : gametest.template();
 
-                if (simpleGametest != null) {
-                    register(method, simpleGametest, TestMethodConsumer.of(instance, method)::acceptAutoSucceed);
-                }
+                TESTS.add(new Test(
+                    Identifier.fromNamespaceAndPath("testmod", createTestName(method)),
+                    Identifier.parse(template),
+                    gametest.attempts(),
+                    TestMethodConsumer.of(instance, method)::acceptAutoSucceed
+                ));
             }
         }
     }
 
-    private static void register(Method method, GameTest gametest, Consumer<GameTestHelper> consumer) {
-        String template = gametest.template();
-        if (template.isEmpty()) {
-            template = "testmod:empty_test_structure";
-        }
-
-        var test = new TestFunction(
-            gametest.batch(),
-            createTestName(method),
-            template,
-            StructureUtils.getRotationForRotationSteps(gametest.rotationSteps()),
-            gametest.timeoutTicks(),
-            gametest.setupTicks(),
-            gametest.required(),
-            gametest.manualOnly(),
-            gametest.attempts(),
-            gametest.requiredSuccesses(),
-            gametest.skyAccess(),
-            consumer
-        );
-
-        GameTestRegistryAccessor.TEST_FUNCTIONS().add(test);
-        GameTestRegistryAccessor.TEST_CLASS_NAMES().add(method.getDeclaringClass().getSimpleName());
+    /**
+     * Registers the test bodies into the built-in TEST_FUNCTION registry.
+     * Call after all providers were added.
+     */
+    public static void registerFunctions(BiConsumer<Identifier, Consumer<GameTestHelper>> registrar) {
+        TESTS.forEach(test -> registrar.accept(test.id(), test.function()));
     }
 
-    private static void register(Method method, SimpleGameTest gametest, Consumer<GameTestHelper> consumer) {
-        String template = gametest.template();
-        if (template.isEmpty()) {
-            template = "testmod:empty_test_structure";
+    /**
+     * Creates the test instances which point to the registered functions.
+     */
+    public static void createTests(Holder<TestEnvironmentDefinition> environment,
+                                   BiConsumer<Identifier, GameTestInstance> registrar) {
+        for (Test test : TESTS) {
+            TestData<Holder<TestEnvironmentDefinition>> data = new TestData<>(
+                environment,
+                test.structure(),
+                100,
+                0,
+                true,
+                Rotation.NONE,
+                false,
+                test.attempts(),
+                1,
+                false
+            );
+
+            ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, test.id());
+            registrar.accept(test.id(), new FunctionGameTestInstance(key, data));
         }
-
-        var test = new TestFunction(
-            gametest.batch(),
-            createTestName(method),
-            template,
-            Rotation.NONE,
-            100,
-            0,
-            true,
-            false,
-            gametest.attempts(),
-            1,
-            false,
-            consumer
-        );
-
-        GameTestRegistryAccessor.TEST_FUNCTIONS().add(test);
-        GameTestRegistryAccessor.TEST_CLASS_NAMES().add(method.getDeclaringClass().getSimpleName());
     }
 
     private static String createTestName(Method method) {
@@ -136,6 +125,8 @@ public class GameTestLoader {
         String name = provider.getName();
         return ENABLED_MODS.stream().map(p -> p.matcher(name)).anyMatch(Matcher::matches);
     }
+
+    private record Test(Identifier id, Identifier structure, int attempts, Consumer<GameTestHelper> function) {}
 
     private record TestMethodConsumer(Object instance, Method method) {
 
@@ -171,7 +162,7 @@ public class GameTestLoader {
                 throw new RuntimeException(e);
             } catch (InvocationTargetException e) {
                 if (e.getTargetException() instanceof AssertionError ae) {
-                    throw new GameTestAssertException(ae.getMessage());
+                    throw testHelper.assertionException(Component.literal(String.valueOf(ae.getMessage())));
                 }
 
                 throw new RuntimeException(describeError(e.getTargetException()));

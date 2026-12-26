@@ -6,7 +6,7 @@ import com.almostreliable.unified.api.unification.recipe.RecipeUnifier;
 import com.almostreliable.unified.api.unification.recipe.UnificationHelper;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 
 import com.google.gson.JsonObject;
@@ -29,7 +29,7 @@ public class EnvironmentalTechRecipeUnifier implements RecipeUnifier {
 
         if (!(drop.get(RAW_ITEM_TAG) instanceof JsonPrimitive tagPrimitive)) return;
 
-        var tagId = ResourceLocation.parse(tagPrimitive.getAsString());
+        var tagId = Identifier.parse(tagPrimitive.getAsString());
         var tag = TagKey.create(Registries.ITEM, tagId);
         if (!helper.handleTagToItemReplacement(drop, RAW_ITEM, tag)) return;
 

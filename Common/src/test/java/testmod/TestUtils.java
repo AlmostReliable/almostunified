@@ -1,7 +1,7 @@
 package testmod;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -52,7 +52,7 @@ public class TestUtils {
 
     public static final StoneVariants EMPTY_STONE_VARIANTS = new StoneVariants() {
         @Override
-        public String getStoneVariant(ResourceLocation item) {
+        public String getStoneVariant(Identifier item) {
             return "";
         }
 
@@ -83,11 +83,11 @@ public class TestUtils {
 
     public static RecipeLink recipe(String jsonStr) {
         var json = json(jsonStr);
-        return RecipeLink.ofOrThrow(ResourceLocation.parse("test"), json);
+        return RecipeLink.ofOrThrow(Identifier.parse("test"), json);
     }
 
     public static RecipeLink recipe(JsonObject json) {
-        return RecipeLink.ofOrThrow(ResourceLocation.parse("test"), json);
+        return RecipeLink.ofOrThrow(Identifier.parse("test"), json);
     }
 
     public static JsonObject json(String json) {
@@ -95,17 +95,17 @@ public class TestUtils {
     }
 
     public static TagKey<Item> itemTag(String s) {
-        return TagKey.create(Registries.ITEM, ResourceLocation.parse(s));
+        return TagKey.create(Registries.ITEM, Identifier.parse(s));
     }
 
     public static UnificationLookup unificationLookup() {
         return new UnificationLookupImpl.Builder()
             .put(
                 itemTag("testmod:test_tag"),
-                ResourceLocation.parse("minecraft:test_item"),
-                ResourceLocation.parse("mekanism:test_item"),
-                ResourceLocation.parse("thermal:test_item"),
-                ResourceLocation.parse("testmod:test_item")
+                Identifier.parse("minecraft:test_item"),
+                Identifier.parse("mekanism:test_item"),
+                Identifier.parse("thermal:test_item"),
+                Identifier.parse("testmod:test_item")
             )
             .build(TEST_MOD_PRIORITIES, EMPTY_STONE_VARIANTS, EMPTY_TAG_SUBSTITUTIONS);
     }
@@ -180,11 +180,11 @@ public class TestUtils {
     private static class CustomIngredientUnifierRegistryImpl implements CustomIngredientUnifierRegistry {
 
         @Override
-        public void registerForType(ResourceLocation type, CustomIngredientUnifier customIngredientUnifier) {}
+        public void registerForType(Identifier type, CustomIngredientUnifier customIngredientUnifier) {}
 
         @Nullable
         @Override
-        public CustomIngredientUnifier getCustomIngredientUnifier(ResourceLocation type) {
+        public CustomIngredientUnifier getCustomIngredientUnifier(Identifier type) {
             return null;
         }
     }

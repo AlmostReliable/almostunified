@@ -20,8 +20,8 @@ import java.util.Set;
 
 public final class ItemHider {
 
-    public static final TagKey<Item> HIDE_TAG = TagKey.create(Registries.ITEM, Utils.getRL("hide"));
-    public static final TagKey<Item> EMI_STRICT_TAG = TagKey.create(Registries.ITEM, Utils.getRL("emi_strict"));
+    public static final TagKey<Item> HIDE_TAG = TagKey.create(Registries.ITEM, Utils.getIdentifier("hide"));
+    public static final TagKey<Item> EMI_STRICT_TAG = TagKey.create(Registries.ITEM, Utils.getIdentifier("emi_strict"));
 
     private ItemHider() {}
 

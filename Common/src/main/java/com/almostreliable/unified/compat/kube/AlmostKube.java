@@ -2,8 +2,8 @@ package com.almostreliable.unified.compat.kube;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
 
@@ -33,7 +33,7 @@ public final class AlmostKube {
             .collect(Collectors.toSet());
     }
 
-    public static Set<String> getTagEntries(ResourceLocation tag) {
+    public static Set<String> getTagEntries(Identifier tag) {
         var tagKey = TagKey.create(Registries.ITEM, tag);
         return getRuntime()
             .getUnificationLookup()
@@ -56,7 +56,7 @@ public final class AlmostKube {
         return entry.value().getDefaultInstance();
     }
 
-    public static ItemStack getTagTargetItem(ResourceLocation tag) {
+    public static ItemStack getTagTargetItem(Identifier tag) {
         var tagKey = TagKey.create(Registries.ITEM, tag);
         var entry = getRuntime().getUnificationLookup().getTagTargetItem(tagKey);
         if (entry == null) return ItemStack.EMPTY;
@@ -64,10 +64,10 @@ public final class AlmostKube {
         return entry.value().getDefaultInstance();
     }
 
-    private static ResourceLocation getId(ItemStack stack) {
+    private static Identifier getId(ItemStack stack) {
         return BuiltInRegistries.ITEM
             .getResourceKey(stack.getItem())
-            .map(ResourceKey::location)
+            .map(ResourceKey::identifier)
             .orElseThrow(() -> new IllegalArgumentException("Item not found in registry"));
     }
 }

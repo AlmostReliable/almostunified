@@ -4,14 +4,16 @@ val neoforgeVersion: String by project
 val neoforgeRecipeViewer: String by project
 val enableRuntimeRecipeViewer: String by project
 val jeiVersion: String by project
+val mezzConfigVersion: String by project
 val reiVersion: String by project
 val emiVersion: String by project
+val emiMcVersion: String by project
 
 val common by configurations
 val shadowCommon by configurations
 
 plugins {
-    id("com.github.johnrengelman.shadow") version "8.1.1"
+    id("com.gradleup.shadow")
 }
 
 architectury {
@@ -64,15 +66,20 @@ dependencies {
     }
     // TODO go back to API when solved: https://github.com/architectury/architectury-loom/issues/204
     modCompileOnly("me.shedaniel:RoughlyEnoughItems-neoforge:$reiVersion") // required for common rei plugin
-    modCompileOnly("dev.emi:emi-neoforge:$emiVersion+$minecraftVersion:api") // required for common emi plugin
+    // TODO: Change back to minecraftVersion when EMI 1.21.11 releases
+    modCompileOnly("dev.emi:emi-neoforge:$emiVersion+$emiMcVersion:api") // required for common emi plugin
 
     // runtime
     forgeRuntimeLibrary("org.junit.jupiter:junit-jupiter-api:$junitVersion")
     if (enableRuntimeRecipeViewer == "true") {
         when (neoforgeRecipeViewer) {
-            "jei" -> modLocalRuntime("mezz.jei:jei-$minecraftVersion-neoforge:$jeiVersion") { isTransitive = false }
+            "jei" -> {
+                modLocalRuntime("mezz.jei:jei-$minecraftVersion-neoforge:$jeiVersion") { isTransitive = false }
+                modLocalRuntime("net.mezzdev.config:mezz_config-$minecraftVersion-neoforge:$mezzConfigVersion") { isTransitive = false }
+            }
             "rei" -> modLocalRuntime("me.shedaniel:RoughlyEnoughItems-neoforge:$reiVersion")
-            "emi" -> modLocalRuntime("dev.emi:emi-neoforge:$emiVersion+$minecraftVersion")
+            // TODO: Change back to minecraftVersion when EMI 1.21.11 releases
+            "emi" -> modLocalRuntime("dev.emi:emi-neoforge:$emiVersion+$emiMcVersion")
             else -> throw GradleException("Invalid forgeRecipeViewer value: $neoforgeRecipeViewer")
         }
     }

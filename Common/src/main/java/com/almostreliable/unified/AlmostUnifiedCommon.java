@@ -1,7 +1,7 @@
 package com.almostreliable.unified;
 
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Block;
@@ -41,7 +41,7 @@ public final class AlmostUnifiedCommon {
     }
 
     public static void onRecipeManagerReload(
-        Map<ResourceLocation, JsonElement> recipes,
+        Map<Identifier, JsonElement> recipes,
         HolderLookup.Provider registries,
         RecipeManager recipeManager
     ) {
@@ -51,7 +51,7 @@ public final class AlmostUnifiedCommon {
         LootUnification.unifyLoot(RUNTIME, registries);
     }
 
-    public static void onRecipeManagerError(ResourceLocation recipe) {
+    public static void onRecipeManagerError(Identifier recipe) {
         if (RUNTIME == null) return;
         RUNTIME.getDebugHandler().collectRecipeError(recipe);
     }

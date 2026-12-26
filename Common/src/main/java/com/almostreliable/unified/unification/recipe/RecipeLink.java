@@ -1,7 +1,7 @@
 package com.almostreliable.unified.unification.recipe;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
@@ -28,14 +28,14 @@ public final class RecipeLink implements RecipeData, Comparable<RecipeLink> {
      * This cache is an optimization to avoid creating many ResourceLocations for just a few different types.
      * Having fewer ResourceLocation instances can greatly speed up equality checking when these are used as map keys.
      */
-    private static final Map<String, ResourceLocation> PARSED_TYPE_CACHE = new HashMap<>();
-    private static final ResourceLocation SHAPED_RECIPE_TYPE = PARSED_TYPE_CACHE.computeIfAbsent(
+    private static final Map<String, Identifier> PARSED_TYPE_CACHE = new HashMap<>();
+    private static final Identifier SHAPED_RECIPE_TYPE = PARSED_TYPE_CACHE.computeIfAbsent(
         "minecraft:crafting_shaped",
-        ResourceLocation::parse
+        Identifier::parse
     );
-    private static final ResourceLocation SHAPELESS_RECIPE_TYPE = PARSED_TYPE_CACHE.computeIfAbsent(
+    private static final Identifier SHAPELESS_RECIPE_TYPE = PARSED_TYPE_CACHE.computeIfAbsent(
         "minecraft:crafting_shapeless",
-        ResourceLocation::parse
+        Identifier::parse
     );
 
     static {
@@ -43,8 +43,8 @@ public final class RecipeLink implements RecipeData, Comparable<RecipeLink> {
         PARSED_TYPE_CACHE.putIfAbsent("crafting_shapeless", SHAPELESS_RECIPE_TYPE);
     }
 
-    private final ResourceLocation id;
-    private final ResourceLocation type;
+    private final Identifier id;
+    private final Identifier type;
     private final JsonObject originalRecipe;
     private final boolean isCraftingRecipe;
 
@@ -55,7 +55,7 @@ public final class RecipeLink implements RecipeData, Comparable<RecipeLink> {
     @Nullable
     private Item craftingRecipeOutput;
 
-    private RecipeLink(ResourceLocation id, JsonObject originalRecipe, ResourceLocation type) {
+    private RecipeLink(Identifier id, JsonObject originalRecipe, Identifier type) {
         this.id = id;
         this.originalRecipe = originalRecipe;
         this.type = type;
@@ -63,10 +63,10 @@ public final class RecipeLink implements RecipeData, Comparable<RecipeLink> {
     }
 
     @Nullable
-    public static RecipeLink of(ResourceLocation id, JsonObject originalRecipe) {
+    public static RecipeLink of(Identifier id, JsonObject originalRecipe) {
         try {
             String typeString = originalRecipe.get("type").getAsString();
-            ResourceLocation type = PARSED_TYPE_CACHE.computeIfAbsent(typeString, ResourceLocation::parse);
+            Identifier type = PARSED_TYPE_CACHE.computeIfAbsent(typeString, Identifier::parse);
             return new RecipeLink(id, originalRecipe, type);
         } catch (Exception e) {
             AlmostUnifiedCommon.LOGGER.warn("Could not detect recipe type for recipe '{}', skipping.", id);
@@ -74,10 +74,10 @@ public final class RecipeLink implements RecipeData, Comparable<RecipeLink> {
         }
     }
 
-    public static RecipeLink ofOrThrow(ResourceLocation id, JsonObject originalRecipe) {
+    public static RecipeLink ofOrThrow(Identifier id, JsonObject originalRecipe) {
         try {
             String typeString = originalRecipe.get("type").getAsString();
-            ResourceLocation type = PARSED_TYPE_CACHE.computeIfAbsent(typeString, ResourceLocation::parse);
+            Identifier type = PARSED_TYPE_CACHE.computeIfAbsent(typeString, Identifier::parse);
             return new RecipeLink(id, originalRecipe, type);
         } catch (Exception e) {
             throw new IllegalArgumentException("could not detect recipe type for recipe " + id);
@@ -117,12 +117,12 @@ public final class RecipeLink implements RecipeData, Comparable<RecipeLink> {
     }
 
     @Override
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return id;
     }
 
     @Override
-    public ResourceLocation getType() {
+    public Identifier getType() {
         return type;
     }
 
@@ -181,7 +181,7 @@ public final class RecipeLink implements RecipeData, Comparable<RecipeLink> {
                     .getAsJsonObject(RecipeConstants.RESULT)
                     .getAsJsonPrimitive(RecipeConstants.ID)
                     .getAsString();
-                craftingRecipeOutput = BuiltInRegistries.ITEM.get(ResourceLocation.parse(outputString));
+                craftingRecipeOutput = BuiltInRegistries.ITEM.getValue(Identifier.parse(outputString));
             } catch (Exception e) {
                 AlmostUnifiedCommon.LOGGER.warn("Could not detect crafting recipe output for recipe '{}'.", id);
                 craftingRecipeOutput = Items.AIR;

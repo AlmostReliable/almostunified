@@ -1,8 +1,8 @@
 package testmod.old;
 
 import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -12,11 +12,11 @@ public class FakeResourceKeyRegistry {
     @SuppressWarnings("unchecked")
     public static <T> ResourceKey<Registry<T>> create(String name) {
         try {
-            Constructor<?> c = ResourceKey.class.getDeclaredConstructor(ResourceLocation.class, ResourceLocation.class);
+            Constructor<?> c = ResourceKey.class.getDeclaredConstructor(Identifier.class, Identifier.class);
             c.setAccessible(true);
             return (ResourceKey<Registry<T>>) c.newInstance(
-                ResourceLocation.withDefaultNamespace("test_registry"),
-                ResourceLocation.parse(name)
+                Identifier.withDefaultNamespace("test_registry"),
+                Identifier.parse(name)
             );
         } catch (NoSuchMethodException | InvocationTargetException | InstantiationException |
             IllegalAccessException e) {

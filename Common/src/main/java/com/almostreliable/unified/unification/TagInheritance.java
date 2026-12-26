@@ -3,8 +3,8 @@ package com.almostreliable.unified.unification;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -48,8 +48,8 @@ public class TagInheritance {
         VanillaTagWrapper<Block> blockTags,
         List<? extends UnificationLookup> unificationLookups
     ) {
-        Multimap<UnificationEntry<Item>, ResourceLocation> changedItemTags = HashMultimap.create();
-        Multimap<UnificationEntry<Item>, ResourceLocation> changedBlockTags = HashMultimap.create();
+        Multimap<UnificationEntry<Item>, Identifier> changedItemTags = HashMultimap.create();
+        Multimap<UnificationEntry<Item>, Identifier> changedBlockTags = HashMultimap.create();
 
         var relations = resolveRelations(unificationLookups);
         if (relations.isEmpty()) return false;
@@ -97,17 +97,17 @@ public class TagInheritance {
         var blockTags = tagMap.getTags(targetItem.id());
         if (blockTags.isEmpty()) return null;
 
-        return BuiltInRegistries.BLOCK.getHolderOrThrow(ResourceKey.create(Registries.BLOCK, targetItem.id()));
+        return BuiltInRegistries.BLOCK.getOrThrow(ResourceKey.create(Registries.BLOCK, targetItem.id()));
     }
 
-    private Set<ResourceLocation> applyItemTags(
+    private Set<Identifier> applyItemTags(
         VanillaTagWrapper<Item> vanillaTags,
         Holder<Item> targetItem,
         Set<TagKey<Item>> targetItemTags,
         UnificationEntry<Item> item
     ) {
         var itemTags = vanillaTags.getTags(item);
-        Set<ResourceLocation> changed = new HashSet<>();
+        Set<Identifier> changed = new HashSet<>();
 
         for (var itemTag : itemTags) {
             var tag = TagKey.create(Registries.ITEM, itemTag);
@@ -119,14 +119,14 @@ public class TagInheritance {
         return changed;
     }
 
-    private Set<ResourceLocation> applyBlockTags(
+    private Set<Identifier> applyBlockTags(
         VanillaTagWrapper<Block> blockTagMap,
         Holder<Block> targetBlock,
         Set<TagKey<Item>> targetItemTags,
         UnificationEntry<Item> item
     ) {
         var blockTags = blockTagMap.getTags(item.id());
-        Set<ResourceLocation> changed = new HashSet<>();
+        Set<Identifier> changed = new HashSet<>();
 
         for (var blockTag : blockTags) {
             var tag = TagKey.create(Registries.BLOCK, blockTag);

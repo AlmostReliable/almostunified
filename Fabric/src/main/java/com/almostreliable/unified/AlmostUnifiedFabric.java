@@ -9,6 +9,7 @@ import com.almostreliable.unified.compat.PluginManager;
 import com.almostreliable.unified.compat.viewer.ClientRecipeTracker;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.recipe.v1.sync.RecipeSynchronization;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.util.ArrayList;
@@ -25,6 +26,8 @@ public class AlmostUnifiedFabric implements ModInitializer {
                 ClientRecipeTracker.SERIALIZER
             );
             Registry.register(BuiltInRegistries.RECIPE_TYPE, ClientRecipeTracker.ID, ClientRecipeTracker.TYPE);
+            // Runs on the server (even singleplayer): sends the recipes to the client
+            RecipeSynchronization.synchronizeRecipeSerializer(ClientRecipeTracker.SERIALIZER);
         }
 
         initializePluginManager();

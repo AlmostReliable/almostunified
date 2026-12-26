@@ -3,7 +3,7 @@ package com.almostreliable.unified.compat.viewer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -31,8 +31,8 @@ import java.util.Collection;
 public class AlmostJEI implements IModPlugin {
 
     @Override
-    public ResourceLocation getPluginUid() {
-        return Utils.getRL(ModConstants.JEI);
+    public Identifier getPluginUid() {
+        return Utils.getIdentifier(ModConstants.JEI);
     }
 
     @Override
@@ -81,7 +81,7 @@ public class AlmostJEI implements IModPlugin {
 
         @Nullable
         private static <R> ClientRecipeLink resolveLink(IRecipeCategory<R> recipeCategory, R recipe) {
-            var recipeId = recipeCategory.getRegistryName(recipe);
+            var recipeId = recipeCategory.getIdentifier(recipe);
             if (recipeId == null) return null;
 
             return CRTLookup.getLink(recipeId);

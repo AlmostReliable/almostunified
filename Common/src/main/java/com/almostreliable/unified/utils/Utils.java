@@ -1,7 +1,7 @@
 package com.almostreliable.unified.utils;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 
@@ -12,7 +12,7 @@ import java.util.Collection;
 
 public final class Utils {
 
-    public static final ResourceLocation UNUSED_ID = getRL("unused_id");
+    public static final Identifier UNUSED_ID = getIdentifier("unused_id");
     public static final TagKey<Item> UNUSED_TAG = TagKey.create(Registries.ITEM, UNUSED_ID);
 
     private Utils() {}
@@ -22,8 +22,8 @@ public final class Utils {
         return (T) o;
     }
 
-    public static ResourceLocation getRL(String path) {
-        return ResourceLocation.fromNamespaceAndPath(ModConstants.ALMOST_UNIFIED, path);
+    public static Identifier getIdentifier(String path) {
+        return Identifier.fromNamespaceAndPath(ModConstants.ALMOST_UNIFIED, path);
     }
 
     public static String prefix(String path) {

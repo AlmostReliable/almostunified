@@ -1,6 +1,6 @@
 package com.almostreliable.unified.api.unification.recipe;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import com.google.gson.JsonObject;
 
@@ -24,7 +24,7 @@ public interface CustomIngredientUnifierRegistry {
      * @param type                    the type to register the custom ingredient unifier for
      * @param customIngredientUnifier the custom ingredient unifier
      */
-    void registerForType(ResourceLocation type, CustomIngredientUnifier customIngredientUnifier);
+    void registerForType(Identifier type, CustomIngredientUnifier customIngredientUnifier);
 
     /**
      * Retrieves the respective {@link CustomIngredientUnifier} for the given type.
@@ -33,5 +33,5 @@ public interface CustomIngredientUnifierRegistry {
      * @return the {@link CustomIngredientUnifier} for the given type
      */
     @Nullable
-    CustomIngredientUnifier getCustomIngredientUnifier(ResourceLocation type);
+    CustomIngredientUnifier getCustomIngredientUnifier(Identifier type);
 }
