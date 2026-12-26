@@ -48,7 +48,11 @@ public class AlmostUnifiedNeoForge {
         NeoForge.EVENT_BUS.addListener(WorldStripper::onServerTick);
 
         // Runs on the server (even singleplayer): sends the recipes to the client
-        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.sendRecipes(ClientRecipeTracker.TYPE));
+        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> {
+            if (!AlmostUnifiedCommon.STARTUP_CONFIG.isServerOnly()) {
+                event.sendRecipes(ClientRecipeTracker.TYPE);
+            }
+        });
 
         // Runs on the client: syncs the recipes
         NeoForge.EVENT_BUS.addListener((RecipesReceivedEvent event) -> CRTLookup.update(event.getRecipeMap().byType(ClientRecipeTracker.TYPE)));
