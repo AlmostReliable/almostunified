@@ -4,6 +4,7 @@ val neoforgeVersion: String by project
 val neoforgeRecipeViewer: String by project
 val enableRuntimeRecipeViewer: String by project
 val jeiVersion: String by project
+val mezzConfigVersion: String by project
 val reiVersion: String by project
 val emiVersion: String by project
 val emiMcVersion: String by project
@@ -72,7 +73,10 @@ dependencies {
     forgeRuntimeLibrary("org.junit.jupiter:junit-jupiter-api:$junitVersion")
     if (enableRuntimeRecipeViewer == "true") {
         when (neoforgeRecipeViewer) {
-            "jei" -> modLocalRuntime("mezz.jei:jei-$minecraftVersion-neoforge:$jeiVersion") { isTransitive = false }
+            "jei" -> {
+                modLocalRuntime("mezz.jei:jei-$minecraftVersion-neoforge:$jeiVersion") { isTransitive = false }
+                modLocalRuntime("net.mezzdev.config:mezz_config-$minecraftVersion-neoforge:$mezzConfigVersion") { isTransitive = false }
+            }
             "rei" -> modLocalRuntime("me.shedaniel:RoughlyEnoughItems-neoforge:$reiVersion")
             // TODO: Change back to minecraftVersion when EMI 1.21.11 releases
             "emi" -> modLocalRuntime("dev.emi:emi-neoforge:$emiVersion+$emiMcVersion")

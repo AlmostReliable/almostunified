@@ -47,6 +47,10 @@ allprojects {
             options.release.set(21)
         }
 
+        withType<Test>().configureEach {
+            failOnNoDiscoveredTests.set(false)
+        }
+
         withType<GenerateModuleMetadata> {
             enabled = false
         }
