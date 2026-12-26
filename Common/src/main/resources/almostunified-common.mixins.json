@@ -13,7 +13,8 @@
     "unification.ItemStackMixin"
   ],
   "client": [
-    "runtime.ClientPacketListenerMixin"
+    "runtime.ClientPacketListenerMixin",
+    "runtime.ClientTagLoaderMixin"
   ],
   "injectors": {
     "defaultRequire": 1
