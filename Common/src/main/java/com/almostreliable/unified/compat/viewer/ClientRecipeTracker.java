@@ -77,6 +77,11 @@ public record ClientRecipeTracker(String namespace, Map<Identifier, ClientRecipe
     }
 
     @Override
+    public boolean isSpecial() {
+        return true; // Prevent "Recipe can't be placed due to empty ingredients and will be ignored" warning
+    }
+
+    @Override
     public PlacementInfo placementInfo() {
         return PlacementInfo.NOT_PLACEABLE;
     }
