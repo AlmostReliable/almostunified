@@ -3,6 +3,9 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
+- /
+
+## [1.5.1] - 2026-12-27
 
 - fixed ores with multiple stone variant tags being unified with an arbitrary stone variant ([#147](https://github.com/AlmostReliable/almostunified/issues/147))
     - these ores are no longer unified
@@ -100,6 +103,7 @@ All notable changes to this project will be documented in this file.
 Initial 1.21.1 port.
 
 <!-- Versions -->
+[1.5.1]: https://github.com/AlmostReliable/almostunified/releases/tag/v1.21.1-1.5.1
 [1.5.0]: https://github.com/AlmostReliable/almostunified/releases/tag/v1.21.1-1.5.0
 [1.4.2]: https://github.com/AlmostReliable/almostunified/releases/tag/v1.21.1-1.4.2
 [1.4.1]: https://github.com/AlmostReliable/almostunified/releases/tag/v1.21.1-1.4.1
