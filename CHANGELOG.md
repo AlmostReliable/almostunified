@@ -3,7 +3,10 @@
 All notable changes to this project will be documented in this file.
 
 ## Unreleased
-- /
+
+- fixed ores with multiple stone variant tags being unified with an arbitrary stone variant ([#147](https://github.com/AlmostReliable/almostunified/issues/147))
+    - these ores are no longer unified
+    - the log only contains a warning if such an ore is part of a unification tag and not ignored
 
 ## [1.5.0] - 2026-12-19
 

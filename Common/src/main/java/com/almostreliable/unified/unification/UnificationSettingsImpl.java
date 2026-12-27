@@ -7,6 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 
+import com.almostreliable.unified.AlmostUnifiedCommon;
 import com.almostreliable.unified.api.unification.ModPriorities;
 import com.almostreliable.unified.api.unification.StoneVariants;
 import com.almostreliable.unified.api.unification.TagSubstitutions;
@@ -19,7 +20,9 @@ import com.almostreliable.unified.utils.VanillaTagWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -78,24 +81,37 @@ public final class UnificationSettingsImpl implements UnificationSettings {
         VanillaTagWrapper<Block> blockTags,
         TagSubstitutions tagSubstitutions
     ) {
+        var stoneVariants = StoneVariantsImpl.create(config.getStoneVariants(), itemTags, blockTags);
         var lookupBuilder = new UnificationLookupImpl.Builder();
+        Set<ResourceLocation> skippedOres = new HashSet<>();
+
         for (var tag : config.getTags()) {
+            boolean isOreTag = stoneVariants.isOreTag(tag);
             var itemHolders = itemTags.get(tag);
             for (var itemHolder : itemHolders) {
                 itemHolder.unwrapKey().ifPresent(itemKey -> {
                     var itemId = itemKey.location();
                     if (config.shouldIgnoreItem(itemId)) return;
+
+                    if (isOreTag && stoneVariants.hasMultipleStoneVariants(itemId)) {
+                        skippedOres.add(itemId);
+                        return;
+                    }
+
                     lookupBuilder.put(tag, itemId);
                 });
             }
         }
 
+        if (!skippedOres.isEmpty()) {
+            AlmostUnifiedCommon.LOGGER.warn(
+                "The following ores from unify config '{}' have multiple 'c:ores_in_ground' tags and will not be unified: {}",
+                config.getName(),
+                skippedOres
+            );
+        }
+
         ModPriorities modPriorities = config.getModPriorities();
-        StoneVariants stoneVariants = StoneVariantsImpl.create(
-            config.getStoneVariants(),
-            itemTags,
-            blockTags
-        );
 
         return new UnificationSettingsImpl(
             config.getName(),

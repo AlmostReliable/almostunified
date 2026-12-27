@@ -11,7 +11,8 @@ import net.minecraft.world.item.Item;
  * {@code c:ores_in_ground} tag. If the tag is present, it will always take priority.
  * <p>
  * As a fallback, it will lazily try to fetch the stone variant from the item or
- * the respective block id.
+ * the respective block id. The fallback is also used if the item is part of multiple
+ * {@code c:ores_in_ground} tags. Such ores are not unified.
  *
  * @since 1.0.0
  */

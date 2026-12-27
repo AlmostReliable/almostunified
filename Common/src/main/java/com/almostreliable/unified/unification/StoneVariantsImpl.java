@@ -1,14 +1,13 @@
 package com.almostreliable.unified.unification;
 
+import com.almostreliable.unified.api.unification.StoneVariants;
+import com.almostreliable.unified.utils.VanillaTagWrapper;
+
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-
-import com.almostreliable.unified.AlmostUnifiedCommon;
-import com.almostreliable.unified.api.unification.StoneVariants;
-import com.almostreliable.unified.utils.VanillaTagWrapper;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -29,13 +28,19 @@ public final class StoneVariantsImpl implements StoneVariants {
 
     private final List<String> stoneVariants;
     private final Map<ResourceLocation, String> itemToStoneVariant;
+    private final Set<ResourceLocation> multiStoneVariantItems;
 
-    private StoneVariantsImpl(Collection<String> stoneVariants, Map<ResourceLocation, String> itemToStoneVariant) {
+    private StoneVariantsImpl(
+        Collection<String> stoneVariants,
+        Map<ResourceLocation, String> itemToStoneVariant,
+        Set<ResourceLocation> multiStoneVariantItems
+    ) {
         this.stoneVariants = sortStoneVariants(stoneVariants);
         this.itemToStoneVariant = itemToStoneVariant;
+        this.multiStoneVariantItems = multiStoneVariantItems;
     }
 
-    public static StoneVariants create(
+    public static StoneVariantsImpl create(
         Collection<String> stoneVariants,
         VanillaTagWrapper<Item> itemTags,
         VanillaTagWrapper<Block> blockTags
@@ -49,8 +54,9 @@ public final class StoneVariantsImpl implements StoneVariants {
             stoneVariantBlockTags.add(TagKey.create(Registries.BLOCK, id));
         }
 
-        var itemToStoneVariantTag = mapEntriesToStoneVariantTags(stoneVariantItemTags, itemTags);
-        var blockToStoneVariantTag = mapEntriesToStoneVariantTags(stoneVariantBlockTags, blockTags);
+        Set<ResourceLocation> multiStoneVariantItems = new HashSet<>();
+        var itemToStoneVariantTag = mapEntriesToStoneVariantTags(stoneVariantItemTags, itemTags, multiStoneVariantItems);
+        var blockToStoneVariantTag = mapEntriesToStoneVariantTags(stoneVariantBlockTags, blockTags, multiStoneVariantItems);
 
         Map<ResourceLocation, String> itemToStoneVariant = new HashMap<>();
 
@@ -75,20 +81,24 @@ public final class StoneVariantsImpl implements StoneVariants {
             }
         }
 
-        return new StoneVariantsImpl(stoneVariants, itemToStoneVariant);
+        itemToStoneVariant.keySet().removeAll(multiStoneVariantItems);
+
+        return new StoneVariantsImpl(stoneVariants, itemToStoneVariant, multiStoneVariantItems);
     }
 
     /**
      * Maps all entries of a stone variant tag to its respective stone variant tag.
      *
-     * @param stoneVariantTags the stone variant tags
-     * @param tags             the vanilla tag wrapper to get the tag entries from
-     * @param <T>              the tag type
+     * @param stoneVariantTags    the stone variant tags
+     * @param tags                the vanilla tag wrapper to get the tag entries from
+     * @param multiVariantEntries the set to add the entries to that are part of multiple stone variant tags
+     * @param <T>                 the tag type
      * @return the entry to stone variant tag mapping
      */
     private static <T> Map<ResourceLocation, TagKey<T>> mapEntriesToStoneVariantTags(
         Set<TagKey<T>> stoneVariantTags,
-        VanillaTagWrapper<T> tags
+        VanillaTagWrapper<T> tags,
+        Set<ResourceLocation> multiVariantEntries
     ) {
         Map<ResourceLocation, TagKey<T>> idToStoneVariantTag = new HashMap<>();
 
@@ -101,12 +111,7 @@ public final class StoneVariantsImpl implements StoneVariants {
 
                 var oldTag = idToStoneVariantTag.put(id, stoneVariantTag);
                 if (oldTag != null) {
-                    AlmostUnifiedCommon.LOGGER.error(
-                        "{} is bound to multiple stone variant tags: {} and {}",
-                        id,
-                        oldTag,
-                        stoneVariantTag
-                    );
+                    multiVariantEntries.add(id);
                 }
             }
         }
@@ -143,6 +148,10 @@ public final class StoneVariantsImpl implements StoneVariants {
     @Override
     public boolean isOreTag(TagKey<Item> tag) {
         return isOreTagCache.computeIfAbsent(tag, t -> ORE_TAG_PATTERN.matcher(t.location().toString()).matches());
+    }
+
+    public boolean hasMultipleStoneVariants(ResourceLocation item) {
+        return multiStoneVariantItems.contains(item);
     }
 
     /**

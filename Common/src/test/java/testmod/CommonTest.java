@@ -9,6 +9,7 @@ import testmod.tests.ShapedRecipeUnifierTests;
 import testmod.tests.SmithingRecipeUnifierTest;
 import testmod.tests.UnificationHandlerTests;
 import testmod.tests.UnifyTests;
+import testmod.tests.core.StoneVariantTests;
 import testmod.tests.core.TagInheritanceTests;
 import testmod.tests.core.TagSubstitutionTests;
 
@@ -26,6 +27,7 @@ public class CommonTest {
                 GregTechModernRecipeUnifierTests.class,
                 TagSubstitutionTests.class,
                 TagInheritanceTests.class,
+                StoneVariantTests.class,
                 LootUnificationTests.class
             );
         }
